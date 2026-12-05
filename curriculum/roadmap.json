@@ -1,0 +1,34 @@
+{
+  "title": "白馬 21 日系統單板特訓課程",
+  "timezone": "Asia/Hong_Kong",
+  "scheduleLabel": "每日香港時間 09:00 自動更新",
+  "totalPlannedDays": 21,
+  "weeks": [
+    { "week": 1, "level": "beginner", "levelLabel": "初級地基", "summary": "基本站姿、單腳上下吊椅、落葉飄、J-Turn 到零卡刃 S-Turn" },
+    { "week": 2, "level": "intermediate", "levelLabel": "中級進階", "summary": "上下引伸節奏、入門走刃 Carving、碎雪雪包避震、暗冰過關與窄道短彎" },
+    { "week": 3, "level": "advanced", "levelLabel": "高級實戰", "summary": "白馬 Japow 深粉雪浮力、黑菱陡坡早期立刃反弓、反腳 Switch、Ollie 起跳與裝備調校" }
+  ],
+  "days": [
+    { "day": 1, "week": 1, "level": "beginner", "levelLabel": "初級地基", "title": "基本運動站姿（Athletic Stance）與板刃力學", "hakubaSpot": "行前在家熱身 / 栂池高原鐘鳴丘平地" },
+    { "day": 2, "week": 1, "level": "beginner", "levelLabel": "初級地基", "title": "單腳滑行、安全上落吊椅（Lift）與推坡精準煞車", "hakubaSpot": "栂池高原鐘鳴丘 / 五龍 Toomi 纜車站" },
+    { "day": 3, "week": 1, "level": "beginner", "levelLabel": "初級地基", "title": "落葉飄（Falling Leaf）雙刃控速與斜坡視線引導", "hakubaSpot": "栂池鐘鳴丘 / 岩岳山頂緩坡" },
+    { "day": 4, "week": 1, "level": "beginner", "levelLabel": "初級地基", "title": "J-Turn 克服直板滾落線恐懼＋60% 前腳壓迫感", "hakubaSpot": "栂池高原鐘鳴丘闊綠道" },
+    { "day": 5, "week": 1, "level": "beginner", "levelLabel": "初級地基", "title": "完整大 C 彎控速：用彎弧減速取代急剎", "hakubaSpot": "白馬五龍 Toomi 下部綠道" },
+    { "day": 6, "week": 1, "level": "beginner", "levelLabel": "初級地基", "title": "S-Turn 黃金半秒直板過渡＋徹底告別「卡刃」", "hakubaSpot": "栂池鐘鳴丘 / 五龍綠道" },
+    { "day": 7, "week": 1, "level": "beginner", "levelLabel": "初級地基", "title": "第 1 週總檢核：前腳「扭麻花」手感＋綠道 10 連彎", "hakubaSpot": "栂池高原鐘鳴丘全段" },
+    { "day": 8, "week": 2, "level": "intermediate", "levelLabel": "中級進階", "title": "上下引伸節奏（起身換刃・蹲低走彎）深度拆解", "hakubaSpot": "栂池栂之森 / 五龍中段" },
+    { "day": 9, "week": 2, "level": "intermediate", "levelLabel": "中級進階", "title": "告別搓雪掃尾：入門走刃刻滑（Pencil-Line Carving）", "hakubaSpot": "五龍 × Hakuba47 Route 8 / Grand Prix" },
+    { "day": 10, "week": 2, "level": "intermediate", "levelLabel": "中級進階", "title": "前刃 Carving 專修：屈膝頂鞋舌、髖部前送與防屁股突出", "hakubaSpot": "Hakuba47 Route 1 早場壓雪道" },
+    { "day": 11, "week": 2, "level": "intermediate", "levelLabel": "中級進階", "title": "後刃 Carving 專修：收核心、椅背坐姿感與防洗板滑出", "hakubaSpot": "五龍 Grand Prix / 八方咲花" },
+    { "day": 12, "week": 2, "level": "intermediate", "levelLabel": "中級進階", "title": "白馬下午「碎雪堆與雪包（Chop & Moguls）」雙膝避震", "hakubaSpot": "五龍 Toomi 下午段 / 八方 Panorama" },
+    { "day": 13, "week": 2, "level": "intermediate", "levelLabel": "中級進階", "title": "背陰暗冰（Ice Patch）與硬壓雪面穩刃過關法", "hakubaSpot": "八方尾根當風段 / 五龍早場背陰坡" },
+    { "day": 14, "week": 2, "level": "intermediate", "levelLabel": "中級進階", "title": "第 2 週總檢核：窄道快節奏小彎（Short Turns）與盲點觀察", "hakubaSpot": "Hakuba47 Route 1 連接道" },
+    { "day": 15, "week": 3, "level": "advanced", "levelLabel": "高級實戰", "title": "白馬粉雪（Japow）物理與重心大逆轉：後腳控浮力防插雪", "hakubaSpot": "白馬 Cortina / 乘鞍非壓雪區" },
+    { "day": 16, "week": 3, "level": "advanced", "levelLabel": "高級實戰", "title": "陡坡（八方黑菱級）早期立刃（Early Edge）與反弓鎖刃", "hakubaSpot": "八方尾根 兔平 / 黑菱" },
+    { "day": 17, "week": 3, "level": "advanced", "levelLabel": "高級實戰", "title": "反腳滑行（Switch Riding）零基礎 3 步速成法", "hakubaSpot": "栂池綠道 / 岩岳緩坡" },
+    { "day": 18, "week": 3, "level": "advanced", "levelLabel": "高級實戰", "title": "地形起跳（Ollie）在家乾練與 Side Hits 緩衝落地", "hakubaSpot": "Hakuba47 Route 1 兩側天然雪坡" },
+    { "day": 19, "week": 3, "level": "advanced", "levelLabel": "高級實戰", "title": "基礎平花入門（Nose / Tail Press & Butter）提升控板靈活度", "hakubaSpot": "五龍寬緩藍綠道" },
+    { "day": 20, "week": 3, "level": "advanced", "levelLabel": "高級實戰", "title": "單板裝備實戰調校：Duck Stance 角度、Highback 與粉雪 Setback", "hakubaSpot": "白馬出發行前裝備設定" },
+    { "day": 21, "week": 3, "level": "advanced", "levelLabel": "高級實戰", "title": "白馬行前終極檢核：雪場路線規劃、安全界線與打包清單", "hakubaSpot": "白馬谷全區（栂池→五龍/47→八方→Cortina）" }
+  ]
+}

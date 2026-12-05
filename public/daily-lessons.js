@@ -1,0 +1,82 @@
+window.DAILY_CURRICULUM_META = {
+  totalPlannedDays: 21,
+  lastUpdated: "2026-12-05",
+  timezone: "Asia/Hong_Kong",
+  scheduleLabel: "每日香港時間 09:00 自動更新",
+  tripTarget: "白馬 12 月底實戰特訓"
+};
+
+window.DAILY_ROADMAP = [
+  { day: 1, week: 1, level: "beginner", levelLabel: "初級地基", title: "基本運動站姿（Athletic Stance）與板刃力學", hakubaSpot: "行前在家熱身 / 栂池高原鐘鳴丘平地" },
+  { day: 2, week: 1, level: "beginner", levelLabel: "初級地基", title: "單腳滑行、安全上落吊椅（Lift）與推坡精準煞車", hakubaSpot: "栂池高原鐘鳴丘 / 五龍 Toomi 纜車站" },
+  { day: 3, week: 1, level: "beginner", levelLabel: "初級地基", title: "落葉飄（Falling Leaf）雙刃控速與斜坡視線引導", hakubaSpot: "栂池鐘鳴丘 / 岩岳山頂緩坡" },
+  { day: 4, week: 1, level: "beginner", levelLabel: "初級地基", title: "J-Turn 克服直板滾落線恐懼＋60% 前腳壓迫感", hakubaSpot: "栂池高原鐘鳴丘闊綠道" },
+  { day: 5, week: 1, level: "beginner", levelLabel: "初級地基", title: "完整大 C 彎控速：用彎弧減速取代急剎", hakubaSpot: "白馬五龍 Toomi 下部綠道" },
+  { day: 6, week: 1, level: "beginner", levelLabel: "初級地基", title: "S-Turn 黃金半秒直板過渡＋徹底告別「卡刃」", hakubaSpot: "栂池鐘鳴丘 / 五龍綠道" },
+  { day: 7, week: 1, level: "beginner", levelLabel: "初級地基", title: "第 1 週總檢核：前腳「扭麻花」手感＋綠道 10 連彎", hakubaSpot: "栂池高原鐘鳴丘全段" },
+  { day: 8, week: 2, level: "intermediate", levelLabel: "中級進階", title: "上下引伸節奏（起身換刃・蹲低走彎）深度拆解", hakubaSpot: "栂池栂之森 / 五龍中段" },
+  { day: 9, week: 2, level: "intermediate", levelLabel: "中級進階", title: "告別搓雪掃尾：入門走刃刻滑（Pencil-Line Carving）", hakubaSpot: "五龍 × Hakuba47 Route 8 / Grand Prix" },
+  { day: 10, week: 2, level: "intermediate", levelLabel: "中級進階", title: "前刃 Carving 專修：屈膝頂鞋舌、髖部前送與防屁股突出", hakubaSpot: "Hakuba47 Route 1 早場壓雪道" },
+  { day: 11, week: 2, level: "intermediate", levelLabel: "中級進階", title: "後刃 Carving 專修：收核心、椅背坐姿感與防洗板滑出", hakubaSpot: "五龍 Grand Prix / 八方咲花" },
+  { day: 12, week: 2, level: "intermediate", levelLabel: "中級進階", title: "白馬下午「碎雪堆與雪包（Chop & Moguls）」雙膝避震", hakubaSpot: "五龍 Toomi 下午段 / 八方 Panorama" },
+  { day: 13, week: 2, level: "intermediate", levelLabel: "中級進階", title: "背陰暗冰（Ice Patch）與硬壓雪面穩刃過關法", hakubaSpot: "八方尾根當風段 / 五龍早場背陰坡" },
+  { day: 14, week: 2, level: "intermediate", levelLabel: "中級進階", title: "第 2 週總檢核：窄道快節奏小彎（Short Turns）與盲點觀察", hakubaSpot: "Hakuba47 Route 1 連接道" },
+  { day: 15, week: 3, level: "advanced", levelLabel: "高級實戰", title: "白馬粉雪（Japow）物理與重心大逆轉：後腳控浮力防插雪", hakubaSpot: "白馬 Cortina / 乘鞍非壓雪區" },
+  { day: 16, week: 3, level: "advanced", levelLabel: "高級實戰", title: "陡坡（八方黑菱級）早期立刃（Early Edge）與反弓鎖刃", hakubaSpot: "八方尾根 兔平 / 黑菱" },
+  { day: 17, week: 3, level: "advanced", levelLabel: "高級實戰", title: "反腳滑行（Switch Riding）零基礎 3 步速成法", hakubaSpot: "栂池綠道 / 岩岳緩坡" },
+  { day: 18, week: 3, level: "advanced", levelLabel: "高級實戰", title: "地形起跳（Ollie）在家乾練與 Side Hits 緩衝落地", hakubaSpot: "Hakuba47 Route 1 兩側天然雪坡" },
+  { day: 19, week: 3, level: "advanced", levelLabel: "高級實戰", title: "基礎平花入門（Nose / Tail Press & Butter）提升控板靈活度", hakubaSpot: "五龍寬緩藍綠道" },
+  { day: 20, week: 3, level: "advanced", levelLabel: "高級實戰", title: "單板裝備實戰調校：Duck Stance 角度、Highback 與粉雪 Setback", hakubaSpot: "白馬出發行前裝備設定" },
+  { day: 21, week: 3, level: "advanced", levelLabel: "高級實戰", title: "白馬行前終極檢核：雪場路線規劃、安全界線與打包清單", hakubaSpot: "白馬谷全區（栂池→五龍/47→八方→Cortina）" }
+];
+
+window.DAILY_LESSONS = [
+  {
+    day: 1,
+    date: "2026-12-05",
+    week: 1,
+    level: "beginner",
+    levelLabel: "初級地基",
+    title: "基本運動站姿（Athletic Stance）與板刃力學",
+    subtitle: "白馬 21 日特訓第一課：企得啱姿勢，先係零卡刃、滑足全日唔腳軟嘅開始！",
+    duration: "10 分鐘閱讀＋5 分鐘在家乾練",
+    hakubaSpot: "行前在家熱身 / 栂池高原鐘鳴丘平地",
+    keyConcepts: [
+      {
+        heading: "1. 點解「企直鎖死膝頭」最易失平衡同卡刃？",
+        body: "好多新手一上雪道因為緊張，反而會將雙腿企到直一直、上身縮向後面。鎖死膝頭會令你完全無緩衝空間，雪面一有少少凹凸或者進入白馬下午嘅碎雪堆，成個人就會被彈起；而且膝頭唔彎，腳踝就無辦法靈活踩出前刃同後刃，想換刃嗰陣自然變咗「硬揈塊板」而卡刃跌低。"
+      },
+      {
+        heading: "2. 標準單板運動站姿（Athletic Stance）4 點檢查",
+        body: "幻想自己準備打籃球防守或者接羽毛球：① 雙腳打開約肩闊或略闊；② 膝頭微微向外輕屈，腳脛輕輕頂住雪鞋前側鞋舌；③ 背脊保持挺直、收緊核心（唔好寒背或死突屁股）；④ 雙肩同盆骨自然對齊雪板方向，雙手放鬆擺喺身側褲骨附近，視線永遠望向前進方向 10 米。"
+      },
+      {
+        heading: "3. 板刃力學核心：點解前腳（{{FRONT}}）主導轉彎方向？",
+        body: "單板靠板身兩側嘅弧度（Sidecut）同彈性（Torsion）去入彎。只要你維持大約 55%–60% 重心喺{{FRONT}}，用{{FRONT}}踩低邊刃（前刃／後刃），塊板就會自動「咬實雪面」帶你轉彎；相反如果將重心縮去{{BACK}}，板頭會浮起失去抓地力，滑起嚟就會好似橫向掃雪咁費力又唔穩。"
+      }
+    ],
+    drylandDrill: {
+      title: "在家 5 分鐘「單板重心與壓刃」乾練",
+      steps: [
+        "喺瑜珈墊或平地企好你嘅站姿（{{FRONT}}喺前、{{BACK}}喺後），雙腳闊過膊頭少少，模擬踩住雪板。",
+        "屈曲雙膝並將約 60% 體重壓向{{FRONT}}腳掌，感受大腿前側同小腿輕微發力（但膝頭唔好內扣）。",
+        "保持背部挺直，輪流練習「前腳趾先用力踩地 → 腳掌放平 → 前腳踭先用力翹起腳尖」，{{BACK}}延遲半拍先跟住做，體會「扭麻花」手感。",
+        "最後閉上眼做 30 秒靜止平衡，確認雙手無亂揮、肩膀同雙腳依然成一直線。"
+      ]
+    },
+    onSnowGoal: "去到白馬第一日着好板喺平地熱身時，單純靠屈膝同腳踝發力，做到連續 5 次「前刃 ↔ 放平 ↔ 後刃」切換而上身依然保持穩定唔搖晃。",
+    cue: "「膝微屈、背挺直、視線望前，重心輕輕壓實{{FRONT}}！」",
+    quiz: {
+      question: "喺壓雪道上練習基本站姿同準備入彎時，以下邊個做法最正確？",
+      options: [
+        "將 70% 重心縮向後腳，雙腿伸直睇實自己隻腳尖",
+        "膝頭微屈、背脊挺直，維持約 55%–60% 重心喺前腳並望向前方",
+        "靠雙手大幅揮動同死扭條腰，強行揈動塊板轉彎"
+      ],
+      answerIndex: 1,
+      explanation: "標準 Athletic Stance 需要膝微屈吸震、背挺直收核心、視線領先望前，並保持約 55%–60% 重心壓喺前腳（{{FRONT}}），板頭先會食雪聽話轉向；縮後腳或者上身反擰反而會失控同甩尾。"
+    },
+    relatedTab: "sim",
+    relatedTabLabel: "▶ 去「1. S-Turn 動作拆解」觀察 60% 前腳重心"
+  }
+];
