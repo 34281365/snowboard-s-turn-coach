@@ -11,6 +11,7 @@ An interactive Cantonese snowboarding learning web application designed to help 
 - **2. 點解會卡刃跌？ (Mistake Lab & Symptom Diagnostics):** Visual comparisons of common mistakes (back-seat riding, skipping flat base / edge catch, counter-rotation) plus an interactive symptom troubleshooter.
 - **3. 換刃手感小遊戲 (S-Turn Rhythm Mini-Game):** Interactive slalom gate timing game that reinforces flat-base transitions between heel and toe edges, with synthesized Web Audio sound effects.
 - **4. 落場練習清單 (On-Slope Drill Checklist):** Interactive 4-drill checklist with `localStorage` persistence and a 10-second pocket cheat sheet.
+- **5. 白馬分級攻略 (Hakuba Late-December Beginner / Intermediate / Advanced Techniques & Resort Guide):** Tiered snowboarding techniques (12 stance-aware skills across Beginner, Intermediate, and Advanced), Hakuba Valley resort/run recommendations (Tsugaike, Goryu/47, Iwatake, Happo-One, Cortina), and late-December snow/gear tips.
 
 ## Local Preview
 

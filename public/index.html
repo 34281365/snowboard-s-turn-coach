@@ -98,6 +98,14 @@
     .animate-pulse-soft {
       animation: pulseSoft 1.4s ease-in-out infinite;
     }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-100 selection:text-slate-900">
@@ -120,8 +128,9 @@
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-2">
                 <span>單板 S-Turn 互動教練</span>
                 <span class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">廣東話實戰版</span>
+                <span class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">🏔️ 白馬實戰攻略</span>
               </h1>
-              <p class="text-xs text-slate-300 leading-tight mt-0.5">掌握換刃時機・告別卡刃食雪</p>
+              <p class="text-xs text-slate-300 leading-tight mt-0.5">掌握換刃時機・白馬初／中／高級實戰指南</p>
             </div>
           </div>
 
@@ -168,6 +177,11 @@
           class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 hover:text-white">
           <span>📋</span><span>4. 落場練習清單</span>
           <span id="navDrillBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">0/4</span>
+        </button>
+        <button data-tab="hakuba" onclick="switchTab('hakuba')"
+          class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 hover:text-white">
+          <span>🏔️</span><span>5. 白馬分級攻略</span>
+          <span id="navHakubaBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">0/12</span>
         </button>
       </nav>
     </div>
@@ -713,6 +727,96 @@
       </div>
     </section>
 
+    <!-- ===================================================================== -->
+    <!-- TAB 5: HAKUBA LATE-DECEMBER TIERED GUIDE (BEGINNER / INT / ADV)       -->
+    <!-- ===================================================================== -->
+    <section id="tab-hakuba" class="tab-panel hidden space-y-5">
+      <!-- Hero & Level Selector Card -->
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg border border-slate-700/60">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+              <span>🏔️ 白馬（Hakuba）12月底分級技巧攻略</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">針對白馬雪谷 12 月底早旺季雪況，由綠道穩控、紅藍道走刃，到 Japow 粉雪與陡坡控速，按程度逐級升級！</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right">
+              <div class="text-[11px] text-slate-300 font-semibold">白馬升級總進度</div>
+              <div id="hakubaTotalProgressText" class="text-lg sm:text-xl font-black text-cyan-300">0 / 12 技巧已掌握</div>
+            </div>
+            <button type="button" onclick="resetHakubaSkills()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition cursor-pointer">
+              重設
+            </button>
+          </div>
+        </div>
+        <div class="mt-4 w-full h-3 rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="hakubaTotalProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- 3-Tier Level Switcher -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+          <button type="button" onclick="setHakubaLevel('beginner')" data-hlevel="beginner"
+            class="hakuba-level-btn p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer bg-emerald-500/20 border-emerald-400 text-white shadow-md">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-black">🟢 初級技巧</span>
+              <span id="hBadge-beginner" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-white">0/4</span>
+            </div>
+            <div class="text-xs opacity-90 mt-1">綠道穩控・零卡刃 S-Turn</div>
+          </button>
+
+          <button type="button" onclick="setHakubaLevel('intermediate')" data-hlevel="intermediate"
+            class="hakuba-level-btn p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer bg-white/5 border-white/15 text-slate-300 hover:bg-white/10 hover:border-white/30">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-black">🔵 中級技巧</span>
+              <span id="hBadge-intermediate" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-white">0/4</span>
+            </div>
+            <div class="text-xs opacity-90 mt-1">走刃 Carving・碎雪冰面應對</div>
+          </button>
+
+          <button type="button" onclick="setHakubaLevel('advanced')" data-hlevel="advanced"
+            class="hakuba-level-btn p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer bg-white/5 border-white/15 text-slate-300 hover:bg-white/10 hover:border-white/30">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-black">⚫ 高級技巧</span>
+              <span id="hBadge-advanced" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-white">0/4</span>
+            </div>
+            <div class="text-xs opacity-90 mt-1">白馬粉雪・陡坡刻滑・反腳</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Level Overview & Recommended Hakuba Resorts -->
+      <div id="hakubaOverviewCard" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- 4 Interactive Technique Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="hakubaSkillGrid">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Late-December Hakuba Practical Tips -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <span>❄️</span> 白馬 12 月底落場貼士
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-100">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">🥽 平光天氣與裝備</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">12 月底白馬多降雪陰天（Flat Light），建議帶高對比增光雪鏡（粉紅／黃色鏡片）＋防霧備用鏡；山頂體感常 -8°C 至 -15°C，洋蔥式穿法＋面罩保暖。</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-100">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">🔧 低溫打蠟與粉雪 Setback</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">白馬冷乾粉雪易澀板，建議上山前打低溫蠟（Cold Wax）；大雪日（新雪 20cm+）可將固定器整體向板尾移 1–2 格（Setback），滑粉雪後腳無咁易攰。</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-100">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">🚌 交通與安全界線</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">善用 Hakuba Valley Shuttle 穿梭各大雪場；12 月底部分高位與樹林區未完全覆蓋，切勿跨越繩網入禁止區域，滑粉雪請結伴同行並隨身帶哨子。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Subtle Footer -->
@@ -772,7 +876,15 @@
       },
 
       // Tab 4: On-Slope Drill Checklist
-      drillsChecked: [false, false, false, false]
+      drillsChecked: [false, false, false, false],
+
+      // Tab 5: Hakuba Tiered Guide
+      hakubaLevel: 'beginner',
+      hakubaSkillsChecked: {
+        beginner: [false, false, false, false],
+        intermediate: [false, false, false, false],
+        advanced: [false, false, false, false]
+      }
     };
 
     // Stance sign helper: Regular = +1 (Heel curves Right, Toe curves Left), Goofy = -1 (Heel curves Left, Toe curves Right)
@@ -792,6 +904,21 @@
         if (savedBest) state.game.bestScore = parseInt(savedBest, 10) || 0;
         const savedStance = localStorage.getItem('sturn_stance_v1');
         if (savedStance === 'regular' || savedStance === 'goofy') state.stance = savedStance;
+        const savedHLevel = localStorage.getItem('sturn_hakuba_level_v1');
+        if (savedHLevel === 'beginner' || savedHLevel === 'intermediate' || savedHLevel === 'advanced') {
+          state.hakubaLevel = savedHLevel;
+        }
+        const savedHSkills = localStorage.getItem('sturn_hakuba_skills_v1');
+        if (savedHSkills) {
+          const parsedH = JSON.parse(savedHSkills);
+          if (parsedH && typeof parsedH === 'object') {
+            ['beginner', 'intermediate', 'advanced'].forEach(lv => {
+              if (Array.isArray(parsedH[lv]) && parsedH[lv].length === 4) {
+                state.hakubaSkillsChecked[lv] = parsedH[lv].map(Boolean);
+              }
+            });
+          }
+        }
       } catch (e) {
         // Ignore storage errors in sandboxed iframes
       }
@@ -802,6 +929,8 @@
         localStorage.setItem('sturn_drills_v1', JSON.stringify(state.drillsChecked));
         localStorage.setItem('sturn_best_v1', String(state.game.bestScore));
         localStorage.setItem('sturn_stance_v1', state.stance);
+        localStorage.setItem('sturn_hakuba_level_v1', state.hakubaLevel);
+        localStorage.setItem('sturn_hakuba_skills_v1', JSON.stringify(state.hakubaSkillsChecked));
       } catch (e) {}
     }
 
@@ -907,6 +1036,7 @@
       state.sim.trackHistory = [];
       resetLabAnim();
       renderDrills();
+      renderHakubaGuide();
       if (state.game.running) {
         startGame();
       }
@@ -2638,6 +2768,341 @@
     }
 
     /* =========================================================================
+       8B. TAB 5: HAKUBA LATE-DEC TIERED GUIDE (BEGINNER / INTERMEDIATE / ADV)
+    ========================================================================= */
+    const HAKUBA_LEVELS = {
+      beginner: {
+        name: '初級技巧（綠道穩控・零卡刃 S-Turn）',
+        badge: '🟢 初級・綠道打底',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        goal: '目標：喺闊落綠道做到「想停就停、唔驚加速」，順暢連貫做出零卡刃大 C／S-Turn，安全上下吊椅。',
+        focus: '重心 60% 前腳・必經半秒直板過渡',
+        resorts: [
+          {
+            name: '栂池高原 (Tsugaike) — 鐘鳴丘',
+            desc: '白馬最著名超闊逾 1km 緩綠道，視野開揚、唔會撞人，練大 C／S-Turn 零心理壓力。'
+          },
+          {
+            name: '白馬五龍 (Goryu) — Toomi 下部',
+            desc: '坡度均勻平緩、雪道寬闊，日頭鞏固換刃外，夜晚亦開放夜滑加操。'
+          },
+          {
+            name: '白馬岩岳 (Iwatake) — 山頂緩坡',
+            desc: '山頂雪質幼滑乾爽，對住北阿爾卑斯雪山練習，心情特別輕鬆。'
+          }
+        ],
+        skills: [
+          {
+            title: '1. 推坡煞車與落葉飄 (Sideslip & Falling Leaf)',
+            tag: '陡位保命控速',
+            spec: '均勻壓刃・重心居中',
+            desc: '遇到 12 月底較陡或者人多位置，先用前後刃推坡穩住速度；想橫向避開障礙物，可微鬆前腳（{{FRONT}}）或後腳（{{BACK}}）壓力，左右「落葉飄」安全落坡。',
+            cue: '「想停就雙腳平均壓刃，想郁邊邊就微鬆邊隻腳。」',
+            tip: '剛出白馬山頂 Gondola（例如五龍 Alps 平／八方兔平落來）遇上窄位，先用落葉飄觀察路況先加速。'
+          },
+          {
+            title: '2. 吊椅 (Lift) 單腳滑行與安全落車',
+            tag: '雪場必學基本功',
+            spec: '只綁 {{FRONT}}・55% 壓前',
+            desc: '搭吊椅只綁前腳（你嘅{{FRONT}}），上落纜車時{{BACK}}頂實後固定器防滑墊。落車一刻板頭指直山下、重心保持 55% 喺{{FRONT}}，滑到平地停穩先坐低綁後腳。',
+            cue: '「板頭指直望前面，千祈唔好喺落車斜位急轉！」',
+            tip: '栂池同五龍 12 月底假日吊椅人流較多，落車前望清楚前方滑走道，保持雙膝微屈防震。'
+          },
+          {
+            title: '3. J-Turn 到完整大 C 彎過渡',
+            tag: '克服直板加速恐懼',
+            spec: '直板 2 秒 → 60% 前腳入刃',
+            desc: '先由直板滑行開始（板頭指山下 2 秒），克服速度感後將 60% 重心壓落{{FRONT}}並微微扭腳踝入刃，畫一個完整大 C 彎自然收速停低，分別練熟後刃同前刃 C 彎。',
+            cue: '「越覺得快，{{FRONT}}越要壓實先有權轉彎減速！」',
+            tip: '喺栂池鐘鳴丘超闊綠道，每次滑 2 秒直板就畫一個大 C 彎，好快會建立到控速信心。',
+            linkTab: 'sim',
+            linkLabel: '▶ 去「1. S-Turn 動作拆解」睇四步節奏'
+          },
+          {
+            title: '4. 連續大 C 接 S-Turn 零卡刃',
+            tag: '白馬綠道暢滑畢業考',
+            spec: '起身放刃 → 半秒直板 → 前腳扭麻花',
+            desc: '將前刃與後刃 C 彎串聯：收彎壓前 → 微微起身放平雪板半秒 → 等板頭對準滾落線後由{{FRONT}}先踩新刃 → 蹲低畫實下一個大 C 彎，告別跳過直板造成嘅卡刃！',
+            cue: '「壓前、起身、忍半秒直板、前腳先踩、蹲低！」',
+            tip: '試下唔靠後腳掃雪，喺鐘鳴丘連滑 10 個均勻大 S 彎，就已經可以去藍道見識白馬靚景！',
+            linkTab: 'game',
+            linkLabel: '🎮 去「3. 換刃手感小遊戲」練直板時機'
+          }
+        ]
+      },
+      intermediate: {
+        name: '中級技巧（走刃 Carving・碎雪冰面應對）',
+        badge: '🔵 中級・藍紅道進階',
+        badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+        goal: '目標：喺長距離紅藍道做到乾淨「走刃刻滑」，而且面對白馬下午碎雪堆、雪包同背陰冰面依然穩陣流暢。',
+        focus: '立刃 30°–45°・雙膝主動吸震',
+        resorts: [
+          {
+            name: '五龍 × Hakuba47 — Route 1 / 8 & Grand Prix',
+            desc: '坡度穩定又長，雪道壓雪質素高，係白馬練連貫中彎同入門走刃（Carving）嘅黃金路線。'
+          },
+          {
+            name: '八方尾根 (Happo-One) — Panorama / 咲花',
+            desc: '中級藍紅道變化豐富、視野壯觀，適合練習唔同坡度下嘅換刃節奏與控速。'
+          },
+          {
+            name: '栂池高原 — 栂之森 / 白樺',
+            desc: '中上段海拔較高、12 月底雪質較鬆軟，適合大膽壓深少少做走刃測試。'
+          }
+        ],
+        skills: [
+          {
+            title: '1. 入門走刃刻滑 (Carving / Pencil Line)',
+            tag: '告別後腳搓雪掃尾',
+            spec: '立刃 30°–45°・前腳帶動',
+            desc: '唔再用後腳（{{BACK}}）甩尾搓雪，改為用{{FRONT}}先入刃建立軌道，再順勢加大立刃角（30°–45°）讓雪板側切弧度自動帶你轉彎，回頭睇雪痕係一條幼細實線。',
+            cue: '「唔好甩尾搓雪，俾條刃切入雪面帶你行！」',
+            tip: '早上 8:30–10:00 第一轉五龍 / 47 剛壓好嘅「麵條雪 (Corduroy)」最容易食實條刃成功 Carving。',
+            linkTab: 'sim',
+            linkLabel: '🌀 去「1. S-Turn 動作拆解」睇扭麻花切面'
+          },
+          {
+            title: '2. 白馬下午「碎雪與雪包 (Chop & Moguls)」吸震',
+            tag: '下晝唔再被雪堆彈起',
+            spec: '屈膝卸力・重心居中偏前',
+            desc: '白馬中午過後人多雪面易堆起碎雪堆。上雪包頂時主動屈膝「縮腳」吸收衝擊（Retract），落到凹位即刻微伸雙腳貼實雪面，千萬唔好鎖死膝頭企直硬食。',
+            cue: '「雙腳好似車嘅避震器：上包縮起、落坑伸出！」',
+            tip: '下晝 2 點後五龍 Toomi 同八方連接道最易積起雪包，收緊核心、視線望遠 10 米預判路線會順好多。'
+          },
+          {
+            title: '3. 暗冰與硬雪面 (Ice Patch) 穩刃過關',
+            tag: '背陰硬雪保平衡',
+            spec: '降重心・微立刃・唔急剎',
+            desc: '12 月底早上或者大風吹過嘅斜坡背陰位常有硬冰面。滑過冰面時千祈唔好突然大力踩死急剎（會即刻洗板滑走），改為壓低重心、收緊核心、維持穩定微立刃直線滑過。',
+            cue: '「遇冰唔好慌、唔好急剎，穩住重心滑過入軟雪先轉彎！」',
+            tip: '八方尾根較當風中段偶有硬冰，聽到「沙沙聲」突然變「咕嚕硬聲」就代表踩中冰面，即刻鎖實上身。'
+          },
+          {
+            title: '4. 窄道短彎控速 (Short Turns) 與盲點觀察',
+            tag: '人多窄位靈活穿梭',
+            spec: '快節奏換刃・必望山上盲點',
+            desc: '縮短直板時間同減小橫向寬度，加快「起身放壓 → {{FRONT}}先踩 → 屈膝壓刃」節奏，令自己保持喺雪道側邊一條窄走廊落坡；每次轉去背向山坡嘅前刃前先望清山上盲點。',
+            cue: '「起身換、蹲低食，節奏加快、幅度收窄！」',
+            tip: '47 Route 1 中下段連接位比較窄同多人，轉前刃前養成快速回頭望一眼上方雪友嘅習慣。',
+            linkTab: 'lab',
+            linkLabel: '🔬 去「2. 點解會卡刃跌？」對比反擰錯誤'
+          }
+        ]
+      },
+      advanced: {
+        name: '高級技巧（白馬 Japow 粉雪・陡坡刻滑・反腳）',
+        badge: '⚫ 高級・粉雪與陡坡實戰',
+        badgeClass: 'bg-slate-800 text-white border-slate-700',
+        goal: '目標：解鎖白馬靈魂 Japow 深粉雪浮力滑行、高陡坡抗震鎖刃、流暢反腳 (Switch) 同地形起跳 (Ollie)。',
+        focus: '粉雪 65% 後腳・陡坡提前立刃＋反弓',
+        resorts: [
+          {
+            name: '白馬 Cortina & 乘鞍',
+            desc: '白馬雪谷降雪量之冠，落雪日粉雪深厚鬆軟，係練粉雪浮力轉彎同樹林邊緣滑行嘅夢幻聖地。'
+          },
+          {
+            name: '八方尾根 — 兔平 (Usagidaira) / 黑菱',
+            desc: '經典奧運級長陡坡與大雪包地形，最能檢驗陡坡高速刻滑、早期立刃同低姿吸震功力。'
+          },
+          {
+            name: 'Hakuba47 — Tree Riding Zone / 側邊地形',
+            desc: '需事先辦理登記進入官方樹林區；兩側天然雪牆地形多變，極適合練 Side Hits 與 Switch 過渡。'
+          }
+        ],
+        skills: [
+          {
+            title: '1. 白馬深粉雪 (Japow Powder) 浮力控制',
+            tag: '顛覆壓雪道重心習慣',
+            spec: '粉雪重心 60%–70% 後腳 ({{BACK}})',
+            desc: '喺深粉雪唔可以似平時壓死前腳，否則板頭即刻插落雪底翻車（Nose Dive）！重心移去約 60%–70% 喺{{BACK}}保持板頭浮起，放長轉彎弧度做柔順「滑翔 (Surfing)」，絕對唔好原地急剎停喺平位。',
+            cue: '「粉雪放{{BACK}}抬板頭，順住弧度浮住轉，唔好喺平位停死！」',
+            tip: '去 Cortina 落大雪日（新雪 20cm+），如果仲用普通全地域板，上山前可將固定器整體向後移 1–2 格 (Setback) 慳返一半腳力！'
+          },
+          {
+            title: '2. 陡坡高速刻滑與反弓鎖刃 (Early Edge & Angulation)',
+            tag: '征服八方黑菱級陡坡',
+            spec: '滾落線前提前立刃・腰髖反弓',
+            desc: '斜坡越陡速度升得越快：唔好等過咗滾落線先急踩刃，要喺板頭仲斜指上方時已經「提前建立新刃角度」，同時下半身傾倒、腰髖與上半身輕微「反弓 (Angulation)」直立對抗離心力，減少雪板跳動 (Chatter)。',
+            cue: '「未過滾落線已經要食實新刃，下半身傾、上半身穩！」',
+            tip: '挑戰八方黑菱或兔平陡坡時，將每個彎畫圓至接近橫切雪道先轉，用彎道圓弧而唔係死剎去控速。'
+          },
+          {
+            title: '3. 反腳滑行 (Switch Riding) 系統建立',
+            tag: '死位解圍＋進階平花基礎',
+            spec: '反向練習：{{SWITCH_FRONT}}做前腳',
+            desc: '喺窄山路死位、樹林閃避或者公園落地都極有用！強制用平時嘅後腳（即你嘅{{SWITCH_FRONT}}）做前腳，由綠道 Switch 落葉飄開始 → 練 Switch J-Turn → 進階到連續 Switch S-Turn，記住一樣要壓 60% 落{{SWITCH_FRONT}}！',
+            cue: '「換咗腳一樣要壓實前面隻腳（{{SWITCH_FRONT}}），唔好縮！」',
+            tip: '每日滑完早場搭返綠道落山嗰轉，刻意全程用 Switch 滑 15 分鐘，一個禮拜白馬之旅就會大躍進。'
+          },
+          {
+            title: '4. 地形起跳 (Ollie) 與 Side Hits 緩衝落地',
+            tag: '雪道邊天然波浪起飛',
+            spec: '先壓前 → 後拉彈板尾 → 收膝落地',
+            desc: '見雪道兩邊天然小斜坡（Side Hits），先壓前腳蓄力 → 重心順勢後移壓彈板尾（Tail Pop）→ 騰空後{{FRONT}}先收膝拉平塊板，落地一刻順住斜坡角度「屈膝卸力」，切忌直腳硬著地！',
+            cue: '「壓前、抽尾彈起、空中收膝、落地屈膝吸震！」',
+            tip: 'Hakuba47 Route 1 兩側有大量順滑天然雪坡起跳點；起跳前必須確認落地盲點無人先起飛！'
+          }
+        ]
+      }
+    };
+
+    function setHakubaLevel(level) {
+      if (!HAKUBA_LEVELS[level]) return;
+      state.hakubaLevel = level;
+      saveState();
+      renderHakubaGuide();
+    }
+
+    function toggleHakubaSkill(level, idx) {
+      if (!state.hakubaSkillsChecked[level]) return;
+      state.hakubaSkillsChecked[level][idx] = !state.hakubaSkillsChecked[level][idx];
+      if (state.hakubaSkillsChecked[level][idx]) sfxGatePass();
+      saveState();
+      renderHakubaGuide();
+    }
+
+    function resetHakubaSkills() {
+      state.hakubaSkillsChecked = {
+        beginner: [false, false, false, false],
+        intermediate: [false, false, false, false],
+        advanced: [false, false, false, false]
+      };
+      saveState();
+      renderHakubaGuide();
+    }
+
+    function renderHakubaGuide() {
+      const level = state.hakubaLevel || 'beginner';
+      const data = HAKUBA_LEVELS[level];
+      if (!data) return;
+
+      const isReg = state.stance === 'regular';
+      const frontFoot = isReg ? '左腳' : '右腳';
+      const backFoot = isReg ? '右腳' : '左腳';
+      const switchFront = isReg ? '右腳' : '左腳';
+      const personalize = (txt) => txt
+        .replaceAll('{{FRONT}}', frontFoot)
+        .replaceAll('{{BACK}}', backFoot)
+        .replaceAll('{{SWITCH_FRONT}}', switchFront);
+
+      // Update level switcher button styles & per-level count pills
+      const levelBorderActive = {
+        beginner: 'bg-emerald-500/20 border-emerald-400 text-white shadow-md',
+        intermediate: 'bg-cyan-500/20 border-cyan-400 text-white shadow-md',
+        advanced: 'bg-indigo-500/25 border-indigo-400 text-white shadow-md'
+      };
+      let totalDone = 0;
+      let totalCount = 0;
+      ['beginner', 'intermediate', 'advanced'].forEach(lv => {
+        const arr = state.hakubaSkillsChecked[lv] || [false, false, false, false];
+        const done = arr.filter(Boolean).length;
+        totalDone += done;
+        totalCount += arr.length;
+        const pill = document.getElementById(`hBadge-${lv}`);
+        if (pill) pill.textContent = `${done}/${arr.length}`;
+
+        const btn = document.querySelector(`.hakuba-level-btn[data-hlevel="${lv}"]`);
+        if (btn) {
+          btn.className = lv === level
+            ? `hakuba-level-btn p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${levelBorderActive[lv]}`
+            : 'hakuba-level-btn p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer bg-white/5 border-white/15 text-slate-300 hover:bg-white/10 hover:border-white/30';
+        }
+      });
+
+      // Update overall progress & nav badge
+      const totalPct = totalCount > 0 ? Math.round((totalDone / totalCount) * 100) : 0;
+      const totalTextEl = document.getElementById('hakubaTotalProgressText');
+      const totalBarEl = document.getElementById('hakubaTotalProgressBar');
+      const navBadgeEl = document.getElementById('navHakubaBadge');
+      if (totalTextEl) totalTextEl.textContent = `${totalDone} / ${totalCount} 技巧已掌握`;
+      if (totalBarEl) totalBarEl.style.width = `${totalPct}%`;
+      if (navBadgeEl) navBadgeEl.textContent = `${totalDone}/${totalCount}`;
+
+      // Render Overview + Hakuba Resorts Card
+      const overviewEl = document.getElementById('hakubaOverviewCard');
+      if (overviewEl) {
+        const lvDone = (state.hakubaSkillsChecked[level] || []).filter(Boolean).length;
+        overviewEl.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${data.badgeClass}">${data.badge}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">核心重點：${data.focus}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 mt-2">${data.name}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${data.goal}</p>
+            </div>
+            <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-center">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">本級進度</div>
+              <div class="text-lg font-black text-slate-900">${lvDone} / ${data.skills.length}</div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+              <span>📍</span> 推薦白馬雪場與雪道
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${data.resorts.map(r => `
+                <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">${r.name}</div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">${r.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Render 4 Interactive Technique Cards
+      const grid = document.getElementById('hakubaSkillGrid');
+      if (grid) {
+        grid.innerHTML = '';
+        data.skills.forEach((s, idx) => {
+          const checked = Boolean(state.hakubaSkillsChecked[level]?.[idx]);
+          const card = document.createElement('div');
+          card.className = `p-4 sm:p-5 rounded-3xl border-2 transition-all cursor-pointer select-none flex flex-col justify-between ${
+            checked
+              ? 'bg-emerald-50/80 border-emerald-400 shadow-sm'
+              : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-sm'
+          }`;
+          card.onclick = () => toggleHakubaSkill(level, idx);
+
+          const linkHtml = s.linkTab
+            ? `<button type="button" onclick="event.stopPropagation(); switchTab('${s.linkTab}')" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-cyan-600 text-white text-xs font-bold transition cursor-pointer">${s.linkLabel}</button>`
+            : '';
+
+          card.innerHTML = `
+            <div class="flex items-start gap-3.5">
+              <div class="mt-0.5 w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border-2 transition-all ${
+                checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-slate-50 border-slate-300 text-transparent'
+              }">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-sm sm:text-base font-extrabold ${checked ? 'text-emerald-950 line-through decoration-emerald-500/70' : 'text-slate-900'}">${s.title}</h4>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">${personalize(s.spec)}</span>
+                </div>
+                <div class="text-xs font-bold text-cyan-700 mt-0.5">${s.tag}</div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${personalize(s.desc)}</p>
+                <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-slate-900/5 text-xs font-bold text-slate-800">
+                  💬 口訣：${personalize(s.cue)}
+                </div>
+                <div class="mt-2 px-3 py-1.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-950">
+                  <span class="font-extrabold">🏔️ 白馬貼士：</span>${personalize(s.tip)}
+                </div>
+                ${linkHtml}
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    /* =========================================================================
        9. MAIN ANIMATION LOOP (PAUSES INACTIVE TABS FOR ROCK-SOLID PERFORMANCE)
     ========================================================================= */
     let lastTimestamp = 0;
@@ -2728,6 +3193,7 @@
       setLabMode('correct');
       selectSymptom(0);
       renderDrills();
+      renderHakubaGuide();
       updateGameHUD();
     });
 
