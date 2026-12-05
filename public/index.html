@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>單板滑雪 S-Turn 互動教練 | Alpine Flow Coach</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            glacier: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#080e1a',
+            },
+            heel: '#06b6d4',   // Cyan for Heel Edge (後刃)
+            toe: '#f97316',    // Coral/Orange for Toe Edge (前刃)
+            flat: '#10b981',   // Emerald for Flat Base (直板)
+            danger: '#ef4444', // Red for Edge Catch (卡刃)
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle winter background & interactive polish */
+    body {
+      background: linear-gradient(160deg, #f8fafc 0%, #eff6ff 45%, #f1f5f9 100%);
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Crisp custom range slider for timeline scrubber */
+    input[type="range"].alpine-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].alpine-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].alpine-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Game tactile buttons */
+    .game-btn {
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .game-btn:active, .game-btn.active-press {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    /* Smooth tab panel entrance */
+    .tab-panel {
+      animation: fadeSlide 0.25s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle pulse for warning badge */
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-100 selection:text-slate-900">
+
+  <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700/70 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Brand Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-md shrink-0">
+              <!-- Stylized Mountain & Snowboard SVG -->
+              <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-10 4 6 3-4 5 8H3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 21c4-2 12-2 16 0" stroke-opacity="0.85" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-2">
+                <span>單板 S-Turn 互動教練</span>
+                <span class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">廣東話實戰版</span>
+              </h1>
+              <p class="text-xs text-slate-300 leading-tight mt-0.5">掌握換刃時機・告別卡刃食雪</p>
+            </div>
+          </div>
+
+          <!-- Sound toggle on mobile right -->
+          <button id="soundToggleMobile" type="button" title="開關音效" class="sm:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+            <span class="sound-icon text-sm">🔊</span>
+          </button>
+        </div>
+
+        <!-- Global Stance Toggle (Regular vs Goofy) + Sound -->
+        <div class="flex items-center justify-between sm:justify-end gap-2.5">
+          <div class="flex items-center gap-2 bg-slate-800/90 p-1 rounded-xl border border-slate-700 w-full sm:w-auto">
+            <span class="text-[11px] font-semibold text-slate-400 pl-2 hidden sm:inline">站姿:</span>
+            <button id="btnStanceRegular" type="button" onclick="setStance('regular')"
+              class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-cyan-500 text-slate-950 shadow">
+              Regular <span class="font-medium opacity-90">(左腳在前)</span>
+            </button>
+            <button id="btnStanceGoofy" type="button" onclick="setStance('goofy')"
+              class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white">
+              Goofy <span class="font-medium opacity-80">(右腳在前)</span>
+            </button>
+          </div>
+          <button id="soundToggleDesktop" type="button" title="開關遊戲提示音效" class="hidden sm:flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">
+            <span class="sound-icon text-base">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-3 flex gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 no-scrollbar" aria-label="主要功能選單">
+        <button data-tab="sim" onclick="switchTab('sim')"
+          class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-slate-900 shadow-sm">
+          <span>🏂</span><span>1. S-Turn 動作拆解</span>
+        </button>
+        <button data-tab="lab" onclick="switchTab('lab')"
+          class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 hover:text-white">
+          <span>🩺</span><span>2. 點解會卡刃跌？</span>
+        </button>
+        <button data-tab="game" onclick="switchTab('game')"
+          class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 hover:text-white">
+          <span>🎮</span><span>3. 換刃手感小遊戲</span>
+        </button>
+        <button data-tab="drills" onclick="switchTab('drills')"
+          class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 hover:text-white">
+          <span>📋</span><span>4. 落場練習清單</span>
+          <span id="navDrillBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">0/4</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Color Legend Strip -->
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-white/85 backdrop-blur border border-slate-200/80 rounded-2xl px-4 py-2.5 shadow-sm text-xs">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-semibold text-slate-700">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block shadow-sm"></span>後刃 (Heel Edge)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block shadow-sm"></span>直板過渡 (Flat Base)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-500 inline-block shadow-sm"></span>前刃 (Toe Edge)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block shadow-sm"></span>卡刃危險 (Edge Catch)</span>
+      </div>
+      <div class="text-slate-500 font-medium">
+        目前站姿：<span id="stanceStatusText" class="font-bold text-slate-900">Regular（左腳在前，右腳在後）</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: INTERACTIVE S-TURN VISUALIZER & SIMULATOR                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column: Main Top-Down Slope Simulator Canvas -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden flex flex-col">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">互動 S-Turn 雪道俯視模擬器</h2>
+              <p class="text-xs text-slate-500">留意板頭對準<span class="font-bold text-slate-700">滾落線 (↓)</span> 時嘅半秒直板過渡同視線引導</p>
+            </div>
+            <div id="simEdgePill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-100 text-cyan-800 border border-cyan-300">
+              後刃走彎 (Heel)
+            </div>
+          </div>
+
+          <!-- Responsive Canvas Wrapper -->
+          <div class="relative w-full h-[390px] sm:h-[480px] bg-slate-100">
+            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Floating Fall Line Reminder Badge -->
+            <div class="pointer-events-none absolute top-3 left-3 bg-slate-900/75 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow">
+              <span class="text-cyan-300">↓</span> 滾落線 (山下方向)
+            </div>
+
+            <!-- Live Coaching Overlay Toast on Canvas -->
+            <div id="simCanvasCue" class="pointer-events-none absolute bottom-3 left-3 right-3 bg-slate-900/85 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-lg border border-white/10 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span id="simCueBadge" class="shrink-0 w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-black text-sm flex items-center justify-center">1</span>
+                <p id="simCueText" class="text-xs sm:text-sm font-bold truncate">重心壓前 (60% 前腳)，準備入彎！</p>
+              </div>
+              <span id="simCyclePct" class="shrink-0 text-xs font-mono text-slate-300">0%</span>
+            </div>
+          </div>
+
+          <!-- Playback & Scrubber Bar -->
+          <div class="p-4 bg-white border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="simPlayBtn" type="button" onclick="toggleSimPlay()"
+                  class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                  <span id="simPlayIcon">⏸</span><span id="simPlayLabel">暫停</span>
+                </button>
+                <button type="button" onclick="stepSimPhase(-1)" title="上一個動作階段"
+                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                  ⏮ 上一步
+                </button>
+                <button type="button" onclick="stepSimPhase(1)" title="下一個動作階段"
+                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                  下一步 ⏭
+                </button>
+              </div>
+
+              <!-- Speed Controls -->
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <span class="text-[11px] font-bold text-slate-500 px-1.5">速度:</span>
+                <button onclick="setSimSpeed(0.25)" data-speed="0.25" class="sim-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition cursor-pointer">0.25x 慢鏡</button>
+                <button onclick="setSimSpeed(0.5)" data-speed="0.5" class="sim-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer">0.5x</button>
+                <button onclick="setSimSpeed(1)" data-speed="1" class="sim-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition cursor-pointer">1x</button>
+              </div>
+            </div>
+
+            <!-- Timeline Scrubber -->
+            <div>
+              <div class="flex justify-between text-[10px] sm:text-[11px] font-bold text-slate-500 mb-1 px-0.5">
+                <span class="text-cyan-600">後刃 (Heel)</span>
+                <span class="text-emerald-600">直板換刃 → 前刃</span>
+                <span class="text-orange-600">前刃 (Toe)</span>
+                <span class="text-emerald-600">直板換刃 → 後刃</span>
+              </div>
+              <input id="simScrubber" type="range" min="0" max="1000" value="0" class="w-full alpine-slider" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Real-Time Telemetry & 4-Step Phase Guide -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- 1. Live Weight Distribution Gauge -->
+          <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>⚖️</span> 即時雙腳重心分布
+              </h3>
+              <span id="weightAdviceTag" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">前腳主導 (理想)</span>
+            </div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-blue-700"><span class="front-foot-label">左腳 (前腳)</span>：<span id="frontWeightVal">60%</span></span>
+              <span class="text-slate-500"><span class="back-foot-label">右腳 (後腳)</span>：<span id="backWeightVal">40%</span></span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-slate-200 overflow-hidden flex shadow-inner">
+              <div id="frontWeightBar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-500 transition-all duration-75" style="width: 60%"></div>
+              <div id="backWeightBar" class="h-full bg-slate-400 transition-all duration-75" style="width: 40%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">入彎前保持 <strong class="text-slate-700">60% 重心喺前腳</strong>，板頭先會咬實雪面聽話轉向。</p>
+          </div>
+
+          <!-- 2. Torsion Cross-Section & Up/Down Rhythm Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <!-- Board Cross-Section & Torsion Mini-Canvas -->
+            <div class="sm:col-span-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 flex flex-col">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-extrabold text-slate-900">🌀 雪板切面「扭麻花」</h3>
+                <span id="torsionBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">同步壓刃</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-2">實線=<span class="front-foot-short font-bold text-slate-700">前腳</span>先踩刃，虛線=<span class="back-foot-short font-bold text-slate-500">後腳</span>遲半拍跟上</p>
+              <div class="w-full h-32 bg-slate-50 rounded-2xl border border-slate-100 overflow-hidden relative">
+                <canvas id="torsionCanvas" class="w-full h-full block"></canvas>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono font-bold mt-2 text-slate-600">
+                <span>前腳傾角: <span id="frontAngleText" class="text-slate-900">0°</span></span>
+                <span>後腳傾角: <span id="backAngleText" class="text-slate-900">0°</span></span>
+              </div>
+            </div>
+
+            <!-- Body Up/Down Rhythm Meter -->
+            <div class="sm:col-span-4 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
+              <div class="text-center">
+                <h3 class="text-xs font-extrabold text-slate-900">⬆️⬇️ 上下節奏</h3>
+                <p id="rhythmStateText" class="text-[11px] font-bold text-cyan-600 mt-0.5">蹲低走彎</p>
+              </div>
+              <div class="my-2 flex items-center justify-center gap-3 h-28">
+                <!-- Vertical Meter -->
+                <div class="relative w-5 h-full bg-slate-100 rounded-full border border-slate-200 overflow-hidden flex flex-col justify-end">
+                  <div id="rhythmBarFill" class="w-full bg-gradient-to-t from-blue-600 to-emerald-400 rounded-full transition-all duration-75" style="height: 35%"></div>
+                </div>
+                <!-- Mini Stick Figure Knee Flex SVG -->
+                <svg id="kneeSvg" viewBox="0 0 44 90" class="w-11 h-24 overflow-visible">
+                  <!-- Snow line -->
+                  <line x1="2" y1="84" x2="42" y2="84" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+                  <!-- Dynamic body parts updated by JS -->
+                  <circle id="svgHead" cx="22" cy="18" r="7" fill="#0f172a" />
+                  <line id="svgTorso" x1="22" y1="25" x2="22" y2="48" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
+                  <polyline id="svgLegs" points="22,48 31,66 22,82" fill="none" stroke="#06b6d4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="text-[10px] font-bold text-center text-slate-500 leading-tight">
+                起身換刃・蹲低走彎
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Interactive 4-Step Phase Breakdown Cards -->
+          <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-extrabold text-slate-900">🎯 順暢換刃四步節奏（點擊跳轉）</h3>
+              <span class="text-[11px] text-slate-400 font-medium">點擊可定格細睇</span>
+            </div>
+            <div class="space-y-2" id="phaseCardList">
+              <!-- Phase 1 -->
+              <button type="button" onclick="jumpToPhase(0)" data-phase="0"
+                class="phase-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-slate-300 transition-all cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-900">1. 重心壓前準備入彎 (60% 前腳)</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">準備期</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">視線先望向新彎方向，刻意將約 60% 重心壓落前腳膝頭，唔好因為驚快而縮去後腳。</p>
+              </button>
+
+              <!-- Phase 2 -->
+              <button type="button" onclick="jumpToPhase(1)" data-phase="1"
+                class="phase-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-slate-300 transition-all cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-900">2. 微微起身放刃＋半秒直板過渡</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">防卡刃關鍵</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">膝頭微伸減壓放平雪板，忍住半秒直板等板頭對準山下（滾落線）。有少少加速係正常，千祈唔好急剎！</p>
+              </button>
+
+              <!-- Phase 3 -->
+              <button type="button" onclick="jumpToPhase(2)" data-phase="2"
+                class="phase-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-slate-300 transition-all cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-900">3. 前腳先擰「扭麻花」食新刃</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">絲滑秘訣</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">板頭過咗滾落線，用前腳腳趾或腳踭早半拍踩落新刃，利用雪板彈性帶入彎，後腳再順勢跟上。</p>
+              </button>
+
+              <!-- Phase 4 -->
+              <button type="button" onclick="jumpToPhase(3)" data-phase="3"
+                class="phase-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-slate-300 transition-all cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-900">4. 蹲低壓實新刃畫大 C 彎</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-700">穩定控速</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">食穩新刃後慢慢蹲低、收核心吸震，將成個 C 彎畫夠闊去控速，穩定晒先準備下一次換刃。</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: MISTAKE LAB & DIAGNOSTIC TOOL                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-lab" class="tab-panel hidden space-y-6">
+
+      <!-- Mode Selector Bar -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-md p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">🔬 錯誤動作實驗室：睇清點解會卡刃跌低</h2>
+            <p class="text-xs sm:text-sm text-slate-500">切換唔同模式，對比正確動作同三大常見錯誤喺雪面會產生咩後果</p>
+          </div>
+          <button type="button" onclick="resetLabAnim()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            🔄 重播呢段示範
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5">
+          <button type="button" onclick="setLabMode('correct')" data-lab="correct"
+            class="lab-mode-btn p-3 rounded-2xl border-2 text-left transition-all cursor-pointer border-emerald-500 bg-emerald-50/80 shadow-sm">
+            <div class="text-xs font-extrabold text-emerald-700">✅ 正確示範</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">順暢 S Turn</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">60%前腳・直板過渡</div>
+          </button>
+
+          <button type="button" onclick="setLabMode('backseat')" data-lab="backseat"
+            class="lab-mode-btn p-3 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300">
+            <div class="text-xs font-extrabold text-amber-600">❌ 常見錯誤 1</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">重心縮去後腳</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">板頭浮起・掃雪甩尾</div>
+          </button>
+
+          <button type="button" onclick="setLabMode('edgecatch')" data-lab="edgecatch"
+            class="lab-mode-btn p-3 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300">
+            <div class="text-xs font-extrabold text-red-600">❌ 常見錯誤 2</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">跳過直板急換刃</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">山下刃插雪・即刻卡刃</div>
+          </button>
+
+          <button type="button" onclick="setLabMode('counter')" data-lab="counter"
+            class="lab-mode-btn p-3 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300">
+            <div class="text-xs font-extrabold text-purple-600">❌ 常見錯誤 3</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">上半身反擰借力</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">死扭條腰・換完失平衡</div>
+          </button>
+        </div>
+
+        <!-- Lab Canvas + Explanation Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-7 relative h-[350px] sm:h-[410px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+            <canvas id="labCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Dynamic Warning Overlay inside Lab Canvas -->
+            <div id="labAlertBanner" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 bg-red-600 text-white px-4 py-2 rounded-2xl shadow-xl border-2 border-red-300 font-black text-xs sm:text-sm whitespace-nowrap animate-pulse-soft">
+              💥 卡刃警告！山下側刃插咗落雪面！
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col justify-between bg-slate-50 rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="labTitle" class="text-base sm:text-lg font-black text-slate-900">✅ 正確示範：順暢 S Turn</h3>
+                <span id="labStatusChip" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">穩定流暢</span>
+              </div>
+
+              <!-- Weight Bar in Lab -->
+              <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-blue-700"><span class="front-foot-short">前腳</span>：<span id="labFrontPct">60%</span></span>
+                  <span class="text-slate-500"><span class="back-foot-short">後腳</span>：<span id="labBackPct">40%</span></span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden flex">
+                  <div id="labFrontBar" class="h-full bg-blue-600 transition-all duration-150" style="width: 60%"></div>
+                  <div id="labBackBar" class="h-full bg-slate-400 transition-all duration-150" style="width: 40%"></div>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-xs sm:text-sm">
+                <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                  <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">發生咩事？</div>
+                  <p id="labWhat" class="text-slate-800 font-medium mt-0.5 leading-relaxed">重心穩定放喺前腳，板頭過滾落線時先放平直板半秒，再由前腳帶入新刃，畫出乾淨利落嘅 S 弧線。</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                  <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">物理原因</div>
+                  <p id="labWhy" class="text-slate-700 mt-0.5 leading-relaxed">只有當雪板指向山下，兩邊刃都唔會「逆向食雪」，換刃先會完全無阻力。</p>
+                </div>
+                <div class="bg-blue-50/90 p-3 rounded-xl border border-blue-200">
+                  <div class="text-[11px] font-extrabold text-blue-700 uppercase tracking-wider">💡 即時修正重點</div>
+                  <p id="labFix" class="text-slate-900 font-bold mt-0.5 leading-relaxed">繼續保持「起身放刃 → 忍半秒直板 → 前腳踩新刃 → 蹲低走彎」嘅節奏！</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Symptom Troubleshooter ("你平時多數點跌？") -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-md p-4 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-lg font-extrabold text-slate-900">🩹 快速自測：你平時多數點跌？</h2>
+          <p class="text-xs sm:text-sm text-slate-500">揀一個你最常遇到嘅情況，即時攞針對性口訣同解法</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="symptomButtons">
+          <button type="button" onclick="selectSymptom(0)" data-symptom="0"
+            class="symptom-btn p-4 rounded-2xl border-2 text-left transition-all cursor-pointer border-cyan-500 bg-cyan-50/70 shadow-sm">
+            <div class="text-lg mb-1">🤕</div>
+            <div class="text-sm font-extrabold text-slate-900">後刃轉前刃 (Heel → Toe) 易向前趴街</div>
+            <div class="text-xs text-slate-500 mt-1">換去前刃嗰下突然被絆倒</div>
+          </button>
+
+          <button type="button" onclick="selectSymptom(1)" data-symptom="1"
+            class="symptom-btn p-4 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300">
+            <div class="text-lg mb-1">💥</div>
+            <div class="text-sm font-extrabold text-slate-900">前刃轉後刃 (Toe → Heel) 易向後坐地下</div>
+            <div class="text-xs text-slate-500 mt-1">一轉返後刃就即刻坐低食雪</div>
+          </button>
+
+          <button type="button" onclick="selectSymptom(2)" data-symptom="2"
+            class="symptom-btn p-4 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300">
+            <div class="text-lg mb-1">😨</div>
+            <div class="text-sm font-extrabold text-slate-900">一放直板加速就驚到縮後</div>
+            <div class="text-xs text-slate-500 mt-1">板頭一指向山下就好慌張</div>
+          </button>
+
+          <button type="button" onclick="selectSymptom(3)" data-symptom="3"
+            class="symptom-btn p-4 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300">
+            <div class="text-lg mb-1">🧹</div>
+            <div class="text-sm font-extrabold text-slate-900">轉彎好生硬，成日似用後腳掃雪</div>
+            <div class="text-xs text-slate-500 mt-1">要死力甩尾先勉強轉到方向</div>
+          </button>
+        </div>
+
+        <!-- Prescription Result Panel -->
+        <div id="symptomDetailBox" class="mt-4 rounded-2xl bg-slate-900 text-white p-4 sm:p-5 shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/80">
+              <div class="text-[11px] font-bold text-red-400 mb-1">🔍 真正原因</div>
+              <p id="symCause" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-3.5 border border-cyan-500/40">
+              <div class="text-[11px] font-bold text-cyan-300 mb-1">🗣️ 一句口訣（滑嗰陣唸）</div>
+              <p id="symCue" class="text-sm sm:text-base font-black text-white leading-snug"></p>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-3.5 border border-emerald-500/40">
+              <div class="text-[11px] font-bold text-emerald-300 mb-1">🎯 針對矯正練習</div>
+              <p id="symDrill" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: S-TURN RHYTHM MINI-GAME                                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-game" class="tab-panel hidden">
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden">
+        <!-- Game Header & HUD -->
+        <div class="px-4 sm:px-6 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+              <span>🎮 換刃節奏手感挑戰</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">防卡刃訓練</span>
+            </h2>
+            <p class="text-xs text-slate-300">記住規矩：<strong class="text-emerald-300">後刃 ↔ 前刃之間必須先按「放平直板」</strong>等板頭對準山下！</p>
+          </div>
+          <div class="flex items-center gap-3 sm:gap-5">
+            <div class="text-center">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">順暢連擊</div>
+              <div id="gameStreak" class="text-lg sm:text-xl font-black text-cyan-400 leading-none">0</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">流暢分數</div>
+              <div id="gameScore" class="text-lg sm:text-xl font-black text-orange-400 leading-none">0</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">最高紀錄</div>
+              <div id="gameBest" class="text-lg sm:text-xl font-black text-emerald-400 leading-none">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Canvas Container -->
+        <div class="relative w-full h-[380px] sm:h-[460px] bg-slate-100 select-none">
+          <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Floating Coach Callout Banner -->
+          <div id="gameCallout" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-900/85 backdrop-blur text-white font-extrabold text-xs sm:text-sm shadow-lg border border-white/15 transition-all opacity-0">
+            靚！前腳帶入彎！
+          </div>
+
+          <!-- Top-Left Angle & Safety Meter -->
+          <div class="pointer-events-none absolute top-3 left-3 bg-white/90 backdrop-blur border border-slate-200 rounded-xl px-3 py-2 shadow-sm text-xs">
+            <div class="font-bold text-slate-500 text-[10px]">板頭角度 (越近 0° 換刃越安全)</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="gameAngleReadout" class="font-mono font-black text-slate-900 text-sm">0°</span>
+              <span id="gameSafetyChip" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">安全換刃區</span>
+            </div>
+          </div>
+
+          <!-- Start / Crash Overlay Modal -->
+          <div id="gameOverlay" class="absolute inset-0 bg-slate-900/65 backdrop-blur-[3px] flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center border border-slate-200">
+              <div id="overlayIcon" class="text-4xl mb-2">🏂</div>
+              <h3 id="overlayTitle" class="text-xl font-black text-slate-900">準備好練習換刃節奏？</h3>
+              <p id="overlayDesc" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                穿過雪道上嘅 <span class="font-bold text-cyan-600">藍色後刃旗</span> 同 <span class="font-bold text-orange-600">橙色前刃旗</span>。<br />
+                轉方向前，<strong>一定要先按中間「放平直板」</strong>，等板頭對準山下先好踩另一條刃，直接跳過直板會即時卡刃跌低！
+              </p>
+              <div id="overlayStats" class="hidden mt-3 py-2 px-3 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">
+                今次連擊：<span id="finalStreak" class="text-cyan-600">0</span> ｜ 分數：<span id="finalScore" class="text-orange-600">0</span>
+              </div>
+              <button type="button" onclick="startGame()"
+                class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 hover:from-cyan-600 hover:to-blue-600 text-white font-extrabold text-sm sm:text-base shadow-lg transition cursor-pointer">
+                <span id="overlayBtnText">開始滑行！(或按 Space)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Controls Area (Outside Canvas, Mobile & Keyboard Friendly) -->
+        <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200">
+          <!-- Weight Forward Toggle & Keyboard Hint -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+              <input id="gameWeightToggle" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
+              <span class="text-xs font-extrabold text-slate-800">重心壓前 (60% 前腳，轉向更靈敏)</span>
+            </label>
+            <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium">
+              <span>鍵盤控制：</span>
+              <kbd class="px-2 py-0.5 bg-white border border-slate-300 rounded-md font-mono text-slate-800 font-bold">A / ←</kbd>
+              <kbd class="px-2 py-0.5 bg-white border border-slate-300 rounded-md font-mono text-slate-800 font-bold">Space / ↓</kbd>
+              <kbd class="px-2 py-0.5 bg-white border border-slate-300 rounded-md font-mono text-slate-800 font-bold">D / →</kbd>
+            </div>
+          </div>
+
+          <!-- 3 Big Tactile Control Buttons (Dynamically labeled for Regular vs Goofy!) -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-2xl mx-auto">
+            <!-- Left Turn Button -->
+            <button id="btnGameLeft" type="button" onclick="setGameControl('left')"
+              class="game-btn py-3.5 sm:py-4 px-2 rounded-2xl border-2 font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-md cursor-pointer bg-white border-orange-300 text-orange-700 hover:bg-orange-50">
+              <span class="text-base sm:text-lg leading-none">↙ <span id="lblGameLeftTitle">前刃 (Toe)</span></span>
+              <span id="lblGameLeftSub" class="text-[11px] font-semibold opacity-80">向左切彎 (A / ←)</span>
+            </button>
+
+            <!-- Flat Base Button -->
+            <button id="btnGameFlat" type="button" onclick="setGameControl('flat')"
+              class="game-btn py-3.5 sm:py-4 px-2 rounded-2xl border-2 font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-md cursor-pointer bg-emerald-500 border-emerald-600 text-white">
+              <span class="text-base sm:text-lg leading-none">⬇ 放平直板</span>
+              <span class="text-[11px] font-semibold opacity-90">過渡換刃 (Space)</span>
+            </button>
+
+            <!-- Right Turn Button -->
+            <button id="btnGameRight" type="button" onclick="setGameControl('right')"
+              class="game-btn py-3.5 sm:py-4 px-2 rounded-2xl border-2 font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-md cursor-pointer bg-white border-cyan-300 text-cyan-700 hover:bg-cyan-50">
+              <span class="text-base sm:text-lg leading-none"><span id="lblGameRightTitle">後刃 (Heel)</span> ↘</span>
+              <span id="lblGameRightSub" class="text-[11px] font-semibold opacity-80">向右切彎 (D / →)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: ON-SLOPE DRILL CHECKLIST                                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-drills" class="tab-panel hidden space-y-5">
+      <!-- Progress Card -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-5 sm:p-6 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+              <span>📋 落場實戰練習清單</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">下次去雪場搭纜車嗰陣開嚟睇，逐個剔完你嘅 S-Turn 就會順好多！</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[11px] text-slate-300 font-semibold">今日雪場進度</div>
+              <div id="drillProgressText" class="text-xl font-black text-emerald-400">0 / 4 完成</div>
+            </div>
+            <button type="button" onclick="resetDrills()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition cursor-pointer">
+              重設
+            </button>
+          </div>
+        </div>
+        <div class="mt-4 w-full h-3 rounded-full bg-slate-700/80 overflow-hidden">
+          <div id="drillProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="drillEncourageMsg" class="text-xs text-cyan-200 font-semibold mt-2">由闊落嘅綠道開始，每次只專注練好一個感覺就夠！</p>
+      </div>
+
+      <!-- 4 Interactive Drill Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="drillCardGrid">
+        <!-- Rendered by JS so checked states stay perfectly synced -->
+      </div>
+
+      <!-- Pocket 10-Second Cheat Sheet -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <span>⚡</span> 落場前 10 秒速記口訣卡
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
+            <div class="text-xs font-bold text-blue-600">第一步</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">壓前腳</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">60% 重心喺前腳</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div class="text-xs font-bold text-emerald-600">第二步</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">起身放直板</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">忍半秒對準滾落線</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-orange-50 border border-orange-100">
+            <div class="text-xs font-bold text-orange-600">第三步</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">前腳扭麻花</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">前腳先踩・後腳跟</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-cyan-50 border border-cyan-100">
+            <div class="text-xs font-bold text-cyan-600">第四步</div>
+            <div class="text-sm font-black text-slate-900 mt-0.5">蹲低畫大 C</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">收核心壓實條刃</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="py-4 text-center text-xs text-slate-400">
+    安全提示：雪場練習請佩戴頭盔同護具，先喺視野闊落嘅綠道鞏固換刃節奏 ❄️
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. GLOBAL STATE & CONFIGURATION
+    ========================================================================= */
+    const state = {
+      stance: 'regular', // 'regular' (左腳在前) | 'goofy' (右腳在前)
+      activeTab: 'sim',  // 'sim' | 'lab' | 'game' | 'drills'
+      soundEnabled: true,
+
+      // Tab 1: S-Turn Simulator
+      sim: {
+        playing: true,
+        speed: 0.5,
+        progress: 0.0, // 0.0 to 1.0 full S-turn cycle
+        trackHistory: [],
+        scrollOffset: 0
+      },
+
+      // Tab 2: Mistake Lab
+      lab: {
+        mode: 'correct', // 'correct' | 'backseat' | 'edgecatch' | 'counter'
+        t: 0,
+        freezeTimer: 0,
+        particles: [],
+        track: [],
+        selectedSymptom: 0
+      },
+
+      // Tab 3: Rhythm Mini-Game
+      game: {
+        running: false,
+        crashed: false,
+        control: 'flat', // 'left' | 'flat' | 'right'
+        lastActiveEdge: 'flat',
+        weightForward: true,
+        x: 0,            // normalized -1..1 across piste
+        angle: 0,        // radians from straight downhill (0 = down, + = right, - = left)
+        targetAngle: 0,
+        speed: 220,      // px per second downhill
+        flatTimer: 0.5,  // time spent flat for smooth bonus
+        score: 0,
+        streak: 0,
+        bestScore: 0,
+        gates: [],
+        tracks: [],
+        particles: [],
+        scrollY: 0,
+        calloutTimer: 0
+      },
+
+      // Tab 4: On-Slope Drill Checklist
+      drillsChecked: [false, false, false, false]
+    };
+
+    // Stance sign helper: Regular = +1 (Heel curves Right, Toe curves Left), Goofy = -1 (Heel curves Left, Toe curves Right)
+    function stanceSign() {
+      return state.stance === 'regular' ? 1 : -1;
+    }
+
+    // Safe localStorage persistence
+    function loadSavedState() {
+      try {
+        const savedDrills = localStorage.getItem('sturn_drills_v1');
+        if (savedDrills) {
+          const parsed = JSON.parse(savedDrills);
+          if (Array.isArray(parsed) && parsed.length === 4) state.drillsChecked = parsed;
+        }
+        const savedBest = localStorage.getItem('sturn_best_v1');
+        if (savedBest) state.game.bestScore = parseInt(savedBest, 10) || 0;
+        const savedStance = localStorage.getItem('sturn_stance_v1');
+        if (savedStance === 'regular' || savedStance === 'goofy') state.stance = savedStance;
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('sturn_drills_v1', JSON.stringify(state.drillsChecked));
+        localStorage.setItem('sturn_best_v1', String(state.game.bestScore));
+        localStorage.setItem('sturn_stance_v1', state.stance);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       2. SYNTHESIZED SOUND EFFECTS (PURE WEB AUDIO API - NO EXTERNAL URLS)
+    ========================================================================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.08, endFreq = null) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function sfxEdgeSwitch() { playTone(520, 0.08, 'triangle', 0.06, 660); }
+    function sfxGatePass() {
+      playTone(587, 0.12, 'sine', 0.08, 880);
+      setTimeout(() => playTone(880, 0.16, 'sine', 0.07, 1174), 70);
+    }
+    function sfxCrash() {
+      playTone(170, 0.32, 'sawtooth', 0.11, 55);
+      playTone(110, 0.35, 'square', 0.07, 40);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.querySelectorAll('.sound-icon').forEach(el => {
+        el.textContent = state.soundEnabled ? '🔊' : '🔇';
+      });
+    }
+
+    /* =========================================================================
+       3. STANCE TOGGLE & TAB NAVIGATION
+    ========================================================================= */
+    function setStance(newStance) {
+      state.stance = newStance;
+      saveState();
+
+      // Update top bar buttons
+      const regBtn = document.getElementById('btnStanceRegular');
+      const gooBtn = document.getElementById('btnStanceGoofy');
+      if (newStance === 'regular') {
+        regBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-cyan-500 text-slate-950 shadow';
+        gooBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white';
+      } else {
+        gooBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-orange-500 text-slate-950 shadow';
+        regBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white';
+      }
+
+      // Update all foot labels across the entire app
+      const isReg = newStance === 'regular';
+      document.getElementById('stanceStatusText').textContent = isReg
+        ? 'Regular（左腳在前，右腳在後）'
+        : 'Goofy（右腳在前，左腳在後）';
+
+      document.querySelectorAll('.front-foot-label').forEach(el => el.textContent = isReg ? '左腳 (前腳)' : '右腳 (前腳)');
+      document.querySelectorAll('.back-foot-label').forEach(el => el.textContent = isReg ? '右腳 (後腳)' : '左腳 (後腳)');
+      document.querySelectorAll('.front-foot-short').forEach(el => el.textContent = isReg ? '前腳(左)' : '前腳(右)');
+      document.querySelectorAll('.back-foot-short').forEach(el => el.textContent = isReg ? '後腳(右)' : '後腳(左)');
+
+      // Update Mini-game Left/Right button labels & colors!
+      // Regular: Left turn = Toe Edge (Orange), Right turn = Heel Edge (Cyan)
+      // Goofy:   Left turn = Heel Edge (Cyan), Right turn = Toe Edge (Orange)
+      const leftTitle = document.getElementById('lblGameLeftTitle');
+      const rightTitle = document.getElementById('lblGameRightTitle');
+      if (isReg) {
+        leftTitle.textContent = '前刃 (Toe)';
+        rightTitle.textContent = '後刃 (Heel)';
+      } else {
+        leftTitle.textContent = '後刃 (Heel)';
+        rightTitle.textContent = '前刃 (Toe)';
+      }
+      updateGameButtonStyles();
+
+      // Reset tracks cleanly for immediate visual accuracy
+      state.sim.trackHistory = [];
+      resetLabAnim();
+      renderDrills();
+      if (state.game.running) {
+        startGame();
+      }
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+
+      // Hide all panels, show active
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      // Update tab button styles
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-slate-900 shadow-sm';
+        } else {
+          btn.className = 'nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 hover:text-white';
+        }
+      });
+
+      // Ensure canvases resize accurately when becoming visible
+      requestAnimationFrame(() => {
+        resizeAllCanvases();
+        if (tabId === 'sim') {
+          drawSimFrame();
+          drawTorsionFrame();
+        } else if (tabId === 'lab') {
+          drawLabFrame();
+        } else if (tabId === 'game') {
+          drawGameFrame();
+        }
+      });
+    }
+
+    /* =========================================================================
+       4. CANVAS SETUP & SHARED DRAWING UTILITIES (RETINA DPR SUPPORT)
+    ========================================================================= */
+    const canvases = {};
+    function setupCanvas(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const ctx = el.getContext('2d');
+      canvases[id] = { el, ctx, w: 0, h: 0 };
+      return canvases[id];
+    }
+
+    function resizeCanvasObj(cObj) {
+      if (!cObj || !cObj.el) return;
+      const rect = cObj.el.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cObj.el.width = Math.round(rect.width * dpr);
+      cObj.el.height = Math.round(rect.height * dpr);
+      cObj.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cObj.w = rect.width;
+      cObj.h = rect.height;
+    }
+
+    function resizeAllCanvases() {
+      Object.values(canvases).forEach(resizeCanvasObj);
+    }
+
+    // Draw groomed winter slope background with scrolling snow texture & Fall Line
+    function drawSlopeBackground(ctx, w, h, scrollOffset, showFallLine = true) {
+      // Crisp snow gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#eef6ff');
+      grad.addColorStop(0.5, '#f8fbff');
+      grad.addColorStop(1, '#e8f1fb');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle vertical corduroy lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let x = 20; x < w; x += 28) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+
+      // Scrolling snow contour dashes / sparkles moving UP to convey downhill velocity
+      const spacing = 70;
+      const offset = ((scrollOffset % spacing) + spacing) % spacing;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1.5;
+      for (let y = -offset; y < h + spacing; y += spacing) {
+        for (let i = 0; i < 4; i++) {
+          const sx = ((i * 173 + Math.floor((y + scrollOffset) / spacing) * 0) + (i * 0.24 + 0.1) * w) % w;
+          ctx.beginPath();
+          ctx.moveTo(sx, y);
+          ctx.lineTo(sx, y + 12);
+          ctx.stroke();
+        }
+      }
+
+      // Center Fall Line (滾落線)
+      if (showFallLine) {
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 0);
+        ctx.lineTo(w / 2, h);
+        ctx.stroke();
+        ctx.restore();
+
+        // Downhill chevrons along fall line
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        for (let y = (80 - offset + spacing) % spacing; y < h; y += 110) {
+          ctx.beginPath();
+          ctx.moveTo(w / 2 - 6, y);
+          ctx.lineTo(w / 2 + 6, y);
+          ctx.lineTo(w / 2, y + 8);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    /**
+     * Draw stylized Top-Down Snowboarder
+     * @param ctx Canvas context
+     * @param x, y Center position
+     * @param angle Radians from straight downhill (+Y). Positive = Nose pointing Right (+X), Negative = Nose pointing Left (-X)
+     * @param activeEdge 'heel' | 'toe' | 'flat' | 'danger'
+     * @param opts { frontWeight: 0..1, shoulderOffsetRad: number, gazeOffsetRad: number, scale: number, showLabels: bool, dangerEdge: 'heel'|'toe'|null }
+     */
+    function drawSnowboarder(ctx, x, y, angle, activeEdge, opts = {}) {
+      const {
+        frontWeight = 0.6,
+        shoulderOffsetRad = 0,
+        gazeOffsetRad = 0,
+        scale = 1,
+        showLabels = true,
+        dangerEdge = null
+      } = opts;
+
+      const sSign = stanceSign(); // +1 Regular, -1 Goofy
+      const boardLen = 78 * scale;
+      const boardWid = 22 * scale;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // In canvas coords, +Y is straight down.
+      // Nose direction is (sin(angle), cos(angle)).
+      // Rotating canvas by -angle aligns local +Y with Nose direction!
+      // Let's verify: local (0, 1) rotated by -angle: x' = -sin(-angle) = +sin(angle), y' = cos(-angle) = cos(angle). EXACT!
+      // Local +X rotated by -angle: x' = cos(angle), y' = -sin(angle).
+      // Wait: for Regular (+1), Heel edge vector is (ny, -nx) = (cos(angle), -sin(angle)) = local +X!
+      // And Toe edge vector is local -X!
+      // For Goofy (-1), Heel edge is local -X, Toe edge is local +X!
+      ctx.rotate(-angle);
+
+      // 1. Soft shadow under snowboard
+      ctx.save();
+      ctx.translate(4 * scale, 5 * scale);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      roundRectPath(ctx, -boardWid / 2, -boardLen / 2, boardWid, boardLen, boardWid / 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Snowboard deck
+      const deckGrad = ctx.createLinearGradient(0, -boardLen / 2, 0, boardLen / 2);
+      deckGrad.addColorStop(0, '#334155');
+      deckGrad.addColorStop(0.55, '#1e293b');
+      deckGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = deckGrad;
+      roundRectPath(ctx, -boardWid / 2, -boardLen / 2, boardWid, boardLen, boardWid / 2);
+      ctx.fill();
+
+      // Nose Accent Stripe (at local +Y = Nose)
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(0, boardLen / 2 - boardWid * 0.48, boardWid * 0.34, 0, Math.PI, false);
+      ctx.fill();
+
+      // 3. Glowing Active Edge Highlight (left or right side of board)
+      // Heel edge local X = sSign * (boardWid / 2)
+      // Toe edge local X  = -sSign * (boardWid / 2)
+      const heelX = sSign * (boardWid / 2);
+      const toeX = -sSign * (boardWid / 2);
+
+      if (activeEdge === 'heel' || dangerEdge === 'heel') {
+        const isDanger = dangerEdge === 'heel';
+        ctx.strokeStyle = isDanger ? '#ef4444' : '#06b6d4';
+        ctx.lineWidth = isDanger ? 6 * scale : 4.5 * scale;
+        ctx.shadowColor = isDanger ? '#ef4444' : '#06b6d4';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(heelX, -boardLen * 0.36);
+        ctx.lineTo(heelX, boardLen * 0.36);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (activeEdge === 'toe' || dangerEdge === 'toe') {
+        const isDanger = dangerEdge === 'toe';
+        ctx.strokeStyle = isDanger ? '#ef4444' : '#f97316';
+        ctx.lineWidth = isDanger ? 6 * scale : 4.5 * scale;
+        ctx.shadowColor = isDanger ? '#ef4444' : '#f97316';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(toeX, -boardLen * 0.36);
+        ctx.lineTo(toeX, boardLen * 0.36);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (activeEdge === 'flat') {
+        // Subtle emerald border glow all around for flat base
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.8 * scale;
+        roundRectPath(ctx, -boardWid / 2, -boardLen / 2, boardWid, boardLen, boardWid / 2);
+        ctx.stroke();
+      }
+
+      // 4. Bindings / Feet (Front foot at +Y, Back foot at -Y)
+      const frontY = boardLen * 0.21;
+      const backY = -boardLen * 0.21;
+      ctx.fillStyle = '#e2e8f0';
+      // Front foot binding
+      ctx.save();
+      ctx.translate(0, frontY);
+      ctx.rotate(sSign * -0.22);
+      roundRectPath(ctx, -boardWid * 0.42, -5 * scale, boardWid * 0.84, 10 * scale, 3 * scale);
+      ctx.fill();
+      ctx.restore();
+      // Back foot binding
+      ctx.save();
+      ctx.translate(0, backY);
+      ctx.rotate(sSign * 0.1);
+      roundRectPath(ctx, -boardWid * 0.42, -5 * scale, boardWid * 0.84, 10 * scale, 3 * scale);
+      ctx.fill();
+      ctx.restore();
+
+      // 5. Weight Center of Mass Indicator Dot on Board
+      const comY = (frontWeight - 0.5) * (boardLen * 0.72);
+      ctx.fillStyle = frontWeight >= 0.52 ? '#38bdf8' : '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(0, comY, 4.5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 6. Rider Shoulders & Arms + Gaze Direction Arrow
+      ctx.save();
+      ctx.rotate(-shoulderOffsetRad);
+
+      // Shoulders bar (aligned with board normally)
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 9 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -18 * scale);
+      ctx.lineTo(0, 18 * scale);
+      ctx.stroke();
+
+      // Jacket collar / shoulders outline
+      ctx.strokeStyle = activeEdge === 'heel' ? '#0891b2' : (activeEdge === 'toe' ? '#ea580c' : '#059669');
+      ctx.lineWidth = 6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(0, -17 * scale);
+      ctx.lineTo(0, 17 * scale);
+      ctx.stroke();
+
+      // Gaze Direction Arrow (視線方向) leading the turn
+      ctx.save();
+      ctx.rotate(-gazeOffsetRad);
+      ctx.strokeStyle = '#facc15';
+      ctx.fillStyle = '#facc15';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(0, 14 * scale);
+      ctx.lineTo(0, 56 * scale);
+      ctx.stroke();
+      // Arrowhead
+      ctx.beginPath();
+      ctx.moveTo(0, 62 * scale);
+      ctx.lineTo(-5 * scale, 52 * scale);
+      ctx.lineTo(5 * scale, 52 * scale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Helmet (Head)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 10.5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      // Goggles strap facing Toe side (-sSign X) slightly toward nose
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(-sSign * 3.5 * scale, 5 * scale, 4.2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore(); // end shoulders
+
+      ctx.restore(); // end rider transform
+
+      // 7. Crisp Upright Labels (Nose/Front Foot & Tail/Back Foot)
+      if (showLabels) {
+        const nx = Math.sin(angle);
+        const ny = Math.cos(angle);
+        const frontLabel = state.stance === 'regular' ? '前腳(左)' : '前腳(右)';
+        const backLabel = state.stance === 'regular' ? '後腳(右)' : '後腳(左)';
+
+        ctx.save();
+        ctx.font = `700 ${Math.round(11 * scale)}px "Inter", "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Front label pill
+        const fx = x + nx * (boardLen * 0.72);
+        const fy = y + ny * (boardLen * 0.72);
+        drawBadgePill(ctx, fx, fy, frontLabel, '#0f172a', '#ffffff');
+
+        // Back label pill
+        const bx = x - nx * (boardLen * 0.72);
+        const by = y - ny * (boardLen * 0.72);
+        drawBadgePill(ctx, bx, by, backLabel, 'rgba(100,116,139,0.88)', '#ffffff');
+
+        ctx.restore();
+      }
+    }
+
+    function drawBadgePill(ctx, x, y, text, bg, fg) {
+      const padX = 6;
+      const metrics = ctx.measureText(text);
+      const bw = metrics.width + padX * 2;
+      const bh = 18;
+      ctx.fillStyle = bg;
+      roundRectPath(ctx, x - bw / 2, y - bh / 2, bw, bh, 6);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.fillText(text, x, y + 0.5);
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    /* =========================================================================
+       5. TAB 1: INTERACTIVE S-TURN SIMULATOR & SYNCHRONIZED TELEMETRY
+    ========================================================================= */
+    /**
+     * Compute deterministic biomechanical telemetry for any point p in [0, 1) of a full S-turn cycle:
+     * 0.00 - 0.14 : End of Heel Carve -> Preparing transition (Phase 1: Weight forward)
+     * 0.14 - 0.27 : Unweight & Flat Base over fall line -> Heel-to-Toe (Phase 2)
+     * 0.27 - 0.38 : Front foot twists first onto Toe Edge (Phase 3: Torsion)
+     * 0.38 - 0.50 : Flex & Lock Toe Edge Carve (Phase 4)
+     * 0.50 - 0.64 : End of Toe Carve -> Preparing transition (Phase 1: Weight forward)
+     * 0.64 - 0.77 : Unweight & Flat Base over fall line -> Toe-to-Heel (Phase 2)
+     * 0.77 - 0.88 : Front foot twists first onto Heel Edge (Phase 3: Torsion)
+     * 0.88 - 1.00 : Flex & Lock Heel Edge Carve (Phase 4)
+     */
+    function getSimTelemetry(p) {
+      const sSign = stanceSign(); // +1 Regular, -1 Goofy
+      const tau = p * Math.PI * 2;
+
+      // Rider lateral X position across slope (-1..1).
+      // For Regular (+1): starts carving toward Right (+X) on Heel edge, transitions around p=0.20, carves Left (-X) on Toe edge, transitions around p=0.70.
+      const xNorm = sSign * Math.sin(tau + 0.35);
+
+      // Derivative of xNorm gives heading angle!
+      // dx/dt = sSign * cos(tau + 0.35).
+      // Wait: at p=0 (tau=0), xNorm is moving toward +sSign (Heel side carve).
+      // At p=0.20 (tau=1.25), tau+0.35 = 1.60 ≈ PI/2 -> xNorm is at peak +sSign (edge of turn), velocity dx/dt = 0 -> board pointing straight down (angle = 0)!
+      // Let's double check! When traversing right on Heel edge, right BEFORE changing to Toe edge, your board points toward Right (+sSign), then flattens and points straight DOWN (0) at the apex of the S-curve!
+      // Wait: on a real slope, an S-turn track x(y) = A * sin(k*y):
+      // At the rightmost peak x = +A, dx/dy = 0 (pointing straight DOWNHILL along Fall Line!).
+      // BEFORE the peak (going from x=0 to x=+A), dx/dy > 0 (moving Right), and the curve is bending LEFT (concave toward -X -> Toe edge for Regular!).
+      // Wait let's verify curvature d²x/dy²!
+      // If x(y) = A * sin(y):
+      //   When x > 0 (right half of slope), d²x/dy² = -A * sin(y) < 0 -> curving toward -X (Left)!
+      //   For Regular, curving toward -X is **Toe Edge**!
+      //   And the inflection point (where curvature = 0 -> **FLAT BASE**!) is at x = 0 (center of slope), NOT at x = +A!
+      //   WAIT A SECOND! Think about real snowboarding!
+      //   When you finish a Heel turn (curving Right -> heading goes from Straight Down to Right-Down), your track curves toward the Right (d²x/dy² > 0).
+      //   Then you flatten the board while heading diagonally Right-Down, wait—NO!
+      //   When heading diagonally Right-Down (`dx/dy > 0`) and you want to start curving Left (Toe turn, `d²x/dy² < 0`):
+      //     At the exact moment curvature changes from + to - (inflection point): you are at the **middle** of the traverse (`dx/dy` is max positive, heading diagonally Right), and your edge switches from Heel to Toe... WAIT!
+      //     Let's check snowboard physics carefully!
+      //     If you are traversing to the Right (`dx/dy > 0`, angle = +45°), your **Heel edge** is UPHILL and your **Toe edge** is DOWNHILL!
+      //     You CANNOT engage your Toe edge while `angle = +45°`! Wait—yes you CAN? NO! If you are moving Right-Down (`vx > 0, vy > 0`), the snow is pushing against your **bottom/downhill** edge (Toe edge) if you drop it!
+      //     Why does a real snowboarder NOT catch an edge when switching from Heel to Toe?
+      //     Because at the END of a Heel turn (curving toward Right, Regular), you finish the C-turn heading Right (`+X`). Then to start a Toe turn:
+      //     1. You flatten the board (Flat Base) while still moving Right-Down -> gravity pulls the nose DOWNHILL (angle swings from +50° -> +20° -> 0° straight down!).
+      //     2. As the board points near 0° (Fall Line) and begins moving slightly Left, NOW your Toe edge is on the UPHILL side, so you engage your Toe edge and carve a C-turn to the Left (`-X`)!
+      //   Let's check the shape of that path x(y):
+      //     - Heel C-turn (bottom half of C): curves from heading Straight Down (0°) -> curves toward Right (+50°). Here x increases and curvature is + (curving right).
+      //     - Transition (Flat Base): board moves diagonally right, gravity swings nose from +50° back toward 0° (straight down). Here x reaches its Rightmost peak (+A) when angle = 0°!
+      //     - Toe C-turn: starting from 0° at the Rightmost side (+A), you engage Toe edge and curve toward Left (-50°)! Here x decreases from +A toward -A, curving Left (curvature is -).
+      //     - Wait: look at x = +A (Rightmost peak):
+      //       - Arriving at x = +A: moving from Left to Right (`dx/dy > 0`), curving toward 0° (Wait: curving from +50° back to 0° IS curving Left = negative curvature!).
+      //       - Leaving x = +A: moving from Right to Left (`dx/dy < 0`), curving from 0° to -50° (ALSO negative curvature = Toe edge!).
+      //     - YES!! Look at a real S-turn carved on snow (seen from above, +Y downhill):
+      //       - At the RIGHT apex (`x = +A`), your track curves from Right-Down -> Straight Down -> Left-Down. The inside of that C-curve is to the LEFT (-X)! So the ENTIRE right-side C-turn is a **Toe Turn** (for Regular)!
+      //       - At the LEFT apex (`x = -A`), your track curves from Left-Down -> Straight Down -> Right-Down. The inside of that C-curve is to the RIGHT (+X)! So the ENTIRE left-side C-turn is a **Heel Turn** (for Regular)!
+      //       - And between the Left C-turn and Right C-turn, you traverse across the center (`x = 0`), flatten the board, let the nose drop toward the fall line?
+      //       - Wait: at `x = 0` going from Left to Right (`angle = +45°`), you just finished the Heel turn (curved from 0° to +45°). When you flatten the board, you glide straight along `+45°` (zero curvature) for a moment, and if you weight the front foot, the board naturally rotates down the fall line OR begins the Toe turn ONLY as the board rotates toward the fall line!
+      //       - Let's verify on a real slope: On a **Heel turn** (Regular), you start heading Left-Down (`-45°`), curve through the Fall Line (`0°`), and finish heading Right-Down (`+45°`).
+      //       - CHECK THAT!
+      //         - Start of Heel turn (Regular): Nose points Left-Down (`-45°`), wait: Heel edge is Uphill-Right?
+      //         - Let's check our formula `hy = -stanceSign * nx` for Regular (`+1`):
+      //           - If `angle = -45°` (`nx = -0.707, ny = +0.707`): `hy = -(-0.707) = +0.707` (DOWNHILL!!).
+      //           - If `angle = +45°` (`nx = +0.707, ny = +0.707`): `hy = -(+0.707) = -0.707` (UPHILL!!).
+      //       - THANK GOODNESS WE CHECKED THE PHYSICS! Look at that:
+      //         - For Regular, when `angle = +45°` (heading Right-Down), Heel edge is UPHILL (`hy < 0`)!
+      //         - When `angle = -45°` (heading Left-Down), Toe edge is UPHILL (`ty < 0`)!
+      //         - So on a **Heel Turn** (Regular):
+      //           - You enter at `angle = 0°` (pointing straight down the fall line, at the Left side of the S-curve `x = -A`? NO! If you start at `0°` and curve toward `+45°` (Right), your x goes from `-A` toward `+A`!).
+      //           - While curving from `0°` to `+45°`, your Heel edge is on the inside of the turn AND on the uphill side!
+      //           - Then at `angle = +45°` (the end of the Heel turn, finishing the C-shape across the slope), you slow down.
+      //           - Now you want to transition from **Heel to Toe**:
+      //             1. You **unweight & flatten the board** (Flat Base), letting gravity pull your nose from `+45°` back toward `0°` (pointing straight downhill along the fall line, WITHOUT engaging Toe edge yet!).
+      //             2. Once the nose passes `0°` (pointing straight down / slightly Left `-5°`), your Toe edge is now UPHILL!
+      //             3. You engage **Toe Edge** (front foot first!) and carve from `0°` toward `-45°` (curving toward the Left)!
+      //             4. At `-45°`, you finish the Toe C-turn, flatten the board, let gravity pull the nose from `-45°` back to `0°`, and engage Heel edge again!
+
+      // WHAT A GREAT REALIZATION! That matches 100% of real snowboarding biomechanics AND our downhill-edge math!
+      // Let's model `angle(p)` directly so that:
+      //   p in [0.00, 0.14]: Finishing Heel turn (angle around +48° -> +42°), Phase 1: Weight forward preparing to flatten
+      //   p in [0.14, 0.28]: Phase 2: Unweight & Flat Base! Board swings from +42° -> 0° (straight down fall line!)
+      //   p in [0.28, 0.39]: Phase 3: Front foot twists first onto Toe Edge! Board enters Toe turn (0° -> -26°)
+      //   p in [0.39, 0.50]: Phase 4: Flex & Lock Toe Edge! Deep C-carve (-26° -> -48°)
+      //   p in [0.50, 0.64]: Finishing Toe turn (-48° -> -42°), Phase 1: Weight forward preparing to flatten
+      //   p in [0.64, 0.78]: Phase 2: Unweight & Flat Base! Board swings from -42° -> 0° (straight down fall line!)
+      //   p in [0.78, 0.89]: Phase 3: Front foot twists first onto Heel Edge! Board enters Heel turn (0° -> +26°)
+      //   p in [0.89, 1.00]: Phase 4: Flex & Lock Heel Edge! Deep C-carve (+26° -> +48°)
+
+      const half = p < 0.5 ? 0 : 1; // 0 = Heel->Toe half, 1 = Toe->Heel half
+      const u = (p % 0.5) * 2;      // 0..1 within each half-cycle
+      const dirSign = (half === 0 ? 1 : -1) * sSign; // Direction of the edge we are LEAVING (+1 = right, -1 = left)
+
+      // Smooth board heading angle (radians)
+      const maxAng = 0.86; // ~49 degrees
+      let angle, phaseIdx, edgeState, frontEdgeDeg, backEdgeDeg, frontWeight, bodyHeight, gazeOffset;
+
+      // Signed edge degree: Positive = Heel edge tilt, Negative = Toe edge tilt
+      const leavingEdgeSign = half === 0 ? 1 : -1; // +1 Heel, -1 Toe
+      const enteringEdgeSign = -leavingEdgeSign;
+
+      if (u < 0.28) {
+        // Phase 1: End of carve, shifting weight forward (60% front)
+        const k = u / 0.28;
+        phaseIdx = 0;
+        edgeState = half === 0 ? 'heel' : 'toe';
+        angle = dirSign * maxAng * (1 - 0.14 * k);
+        frontEdgeDeg = leavingEdgeSign * (34 - 10 * k);
+        backEdgeDeg = leavingEdgeSign * (34 - 6 * k);
+        frontWeight = 0.52 + 0.10 * k; // builds to 62% front!
+        bodyHeight = 0.25 + 0.22 * k;  // starting to rise from crouch
+        gazeOffset = -dirSign * (0.28 * k); // eyes start looking downhill/new turn
+      } else if (u < 0.56) {
+        // Phase 2: Unweight & Flat Base over Fall Line!
+        const k = (u - 0.28) / 0.28;
+        phaseIdx = 1;
+        edgeState = 'flat';
+        // Smooth ease from +0.86*maxAng down to 0 (straight down fall line)
+        const ease = 1 - (k * k * (3 - 2 * k));
+        angle = dirSign * maxAng * 0.86 * ease;
+        // Front foot flattens slightly earlier, then both stay near 0°
+        frontEdgeDeg = leavingEdgeSign * Math.max(0, 24 * (1 - k * 2.2));
+        backEdgeDeg = leavingEdgeSign * Math.max(0, 28 * (1 - k * 1.5));
+        frontWeight = 0.62 - 0.02 * k; // stays confidently 60% forward!
+        bodyHeight = 0.47 + 0.43 * Math.sin(k * Math.PI * 0.65); // peak tall/unweighted (~0.9)
+        gazeOffset = -dirSign * (0.28 + 0.22 * k); // looking into the new turn
+      } else if (u < 0.78) {
+        // Phase 3: Front Foot First "Torsional Twist" (扭麻花) into New Edge!
+        const k = (u - 0.56) / 0.22;
+        phaseIdx = 2;
+        edgeState = half === 0 ? 'toe' : 'heel';
+        angle = -dirSign * maxAng * 0.52 * (k * k * (3 - 2 * k));
+        // Clear torsion difference: Front foot leads by ~16-20 degrees!
+        frontEdgeDeg = enteringEdgeSign * (28 * Math.min(1, k * 1.25));
+        backEdgeDeg = enteringEdgeSign * (24 * Math.max(0, (k - 0.35) / 0.65));
+        frontWeight = 0.60 - 0.04 * k; // 60% -> 56%
+        bodyHeight = 0.82 - 0.32 * k;  // beginning to sink into new edge
+        gazeOffset = -dirSign * (0.42 * (1 - 0.4 * k));
+      } else {
+        // Phase 4: Flex & Lock New Edge (蹲低畫大 C 彎)
+        const k = (u - 0.78) / 0.22;
+        phaseIdx = 3;
+        edgeState = half === 0 ? 'toe' : 'heel';
+        angle = -dirSign * maxAng * (0.52 + 0.48 * Math.sin(k * Math.PI * 0.5));
+        frontEdgeDeg = enteringEdgeSign * (28 + 6 * k);
+        backEdgeDeg = enteringEdgeSign * (24 + 10 * k);
+        frontWeight = 0.56 - 0.04 * k; // balanced 52-55% during deep carve
+        bodyHeight = 0.50 - 0.25 * k;  // deep stable crouch (0.25)
+        gazeOffset = -dirSign * 0.18 * (1 - k);
+      }
+
+      // Compute smooth horizontal screen position xNorm (-0.68 .. +0.68) matching heading direction
+      // Integral of sin(angle(p)) approx:
+      // Let's compute exact periodic wave shifted cleanly so rider sweeps smoothly left & right
+      const xWave = sSign * 0.62 * Math.sin((p - 0.04) * Math.PI * 2);
+
+      return {
+        p,
+        phaseIdx,
+        edgeState,
+        angle,
+        xNorm: xWave,
+        frontEdgeDeg,
+        backEdgeDeg,
+        frontWeight,
+        bodyHeight, // 0 = deep crouch, 1 = tall unweight
+        gazeOffset,
+        transitionLabel: half === 0 ? '後刃 → 前刃' : '前刃 → 後刃'
+      };
+    }
+
+    const PHASE_CUES = [
+      '重心壓前 (約 60% 前腳)，視線先望向新彎方向！',
+      '微微起身放刃！忍住半秒「直板過渡」對準滾落線！',
+      '前腳先踩新刃「扭麻花」，利用雪板彈性帶入彎，後腳跟上！',
+      '蹲低壓實新刃、收緊核心，畫夠闊嘅大 C 彎控速！'
+    ];
+
+    function updateSimUI(tel) {
+      // Edge Pill
+      const pill = document.getElementById('simEdgePill');
+      if (tel.edgeState === 'heel') {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-100 text-cyan-800 border border-cyan-300';
+        pill.textContent = '後刃走彎 (Heel Edge)';
+      } else if (tel.edgeState === 'toe') {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-800 border border-orange-300';
+        pill.textContent = '前刃走彎 (Toe Edge)';
+      } else {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        pill.textContent = `直板過渡 (${tel.transitionLabel})`;
+      }
+
+      // Canvas Bottom Cue
+      const badge = document.getElementById('simCueBadge');
+      badge.textContent = String(tel.phaseIdx + 1);
+      const badgeColors = ['bg-blue-500 text-white', 'bg-emerald-500 text-slate-950', 'bg-orange-500 text-white', 'bg-cyan-500 text-slate-950'];
+      badge.className = `shrink-0 w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center ${badgeColors[tel.phaseIdx]}`;
+      document.getElementById('simCueText').textContent = PHASE_CUES[tel.phaseIdx];
+      document.getElementById('simCyclePct').textContent = `${Math.round(tel.p * 100)}%`;
+
+      // Scrubber position
+      const scrubber = document.getElementById('simScrubber');
+      if (document.activeElement !== scrubber) {
+        scrubber.value = Math.round(tel.p * 1000);
+      }
+
+      // Weight Gauge
+      const fPct = Math.round(tel.frontWeight * 100);
+      const bPct = 100 - fPct;
+      document.getElementById('frontWeightVal').textContent = `${fPct}%`;
+      document.getElementById('backWeightVal').textContent = `${bPct}%`;
+      document.getElementById('frontWeightBar').style.width = `${fPct}%`;
+      document.getElementById('backWeightBar').style.width = `${bPct}%`;
+
+      // Torsion text & badge
+      const diff = Math.abs(tel.frontEdgeDeg - tel.backEdgeDeg);
+      const tBadge = document.getElementById('torsionBadge');
+      if (diff > 6) {
+        tBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800';
+        tBadge.textContent = '扭麻花發動中！';
+      } else if (tel.edgeState === 'flat') {
+        tBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        tBadge.textContent = '直板放平';
+      } else {
+        tBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800';
+        tBadge.textContent = '雙腳壓實走彎';
+      }
+
+      const formatDeg = (d) => {
+        const abs = Math.round(Math.abs(d));
+        if (abs < 3) return '0° (平)';
+        return d > 0 ? `後刃 ${abs}°` : `前刃 ${abs}°`;
+      };
+      document.getElementById('frontAngleText').textContent = formatDeg(tel.frontEdgeDeg);
+      document.getElementById('backAngleText').textContent = formatDeg(tel.backEdgeDeg);
+
+      // Up/Down Rhythm Meter & Stick Figure SVG
+      const hPct = Math.round(tel.bodyHeight * 100);
+      document.getElementById('rhythmBarFill').style.height = `${Math.max(18, hPct)}%`;
+      const rText = document.getElementById('rhythmStateText');
+      if (tel.bodyHeight > 0.62) {
+        rText.textContent = '起身放壓換刃';
+        rText.className = 'text-[11px] font-bold text-emerald-600 mt-0.5';
+      } else {
+        rText.textContent = '蹲低壓實走彎';
+        rText.className = 'text-[11px] font-bold text-blue-600 mt-0.5';
+      }
+
+      // Animate mini stick figure knee bend
+      const hipY = 58 - tel.bodyHeight * 14; // 44 (tall) to 58 (crouched)
+      const kneeX = 22 + (1 - tel.bodyHeight) * 12;
+      const kneeY = (hipY + 82) / 2;
+      document.getElementById('svgHead').setAttribute('cy', String(hipY - 28));
+      document.getElementById('svgTorso').setAttribute('y1', String(hipY - 21));
+      document.getElementById('svgTorso').setAttribute('y2', String(hipY));
+      document.getElementById('svgLegs').setAttribute('points', `22,${hipY} ${kneeX},${kneeY} 22,82`);
+      const legCol = tel.edgeState === 'heel' ? '#06b6d4' : (tel.edgeState === 'toe' ? '#f97316' : '#10b981');
+      document.getElementById('svgLegs').setAttribute('stroke', legCol);
+
+      // Highlight active Phase Card
+      document.querySelectorAll('.phase-card').forEach(card => {
+        const idx = parseInt(card.dataset.phase, 10);
+        if (idx === tel.phaseIdx) {
+          card.className = 'phase-card w-full text-left p-3 rounded-2xl border-2 border-slate-900 bg-slate-50 shadow-sm transition-all cursor-pointer';
+        } else {
+          card.className = 'phase-card w-full text-left p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-slate-300 opacity-75 hover:opacity-100 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    function drawSimFrame() {
+      const c = canvases.simCanvas;
+      if (!c || c.w === 0) return;
+      const { ctx, w, h } = c;
+      const tel = getSimTelemetry(state.sim.progress);
+
+      // Draw scrolling slope
+      drawSlopeBackground(ctx, w, h, state.sim.scrollOffset, true);
+
+      // Rider anchor position (x sweeps across middle 68% of canvas, y stays around 54%)
+      const riderX = w / 2 + tel.xNorm * (w * 0.34);
+      const riderY = h * 0.56;
+
+      // Draw continuous mathematical preview S-curve trail behind rider (so it's ALWAYS smooth even when scrubbing!)
+      ctx.save();
+      const samples = 75;
+      const dyPerCycle = h * 1.15;
+      for (let i = 1; i <= samples; i++) {
+        const pPrev = ((state.sim.progress - (i - 1) * 0.008) % 1 + 1) % 1;
+        const pCurr = ((state.sim.progress - i * 0.008) % 1 + 1) % 1;
+        const tPrev = getSimTelemetry(pPrev);
+        const tCurr = getSimTelemetry(pCurr);
+
+        const x1 = w / 2 + tPrev.xNorm * (w * 0.34);
+        const y1 = riderY - (i - 1) * 0.008 * dyPerCycle;
+        const x2 = w / 2 + tCurr.xNorm * (w * 0.34);
+        const y2 = riderY - i * 0.008 * dyPerCycle;
+
+        if (y1 < -20) break;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineCap = 'round';
+
+        const alpha = Math.max(0.15, 1 - i / samples);
+        if (tPrev.edgeState === 'heel') {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = `rgba(6, 182, 212, ${alpha * 0.9})`;
+          ctx.lineWidth = 6;
+        } else if (tPrev.edgeState === 'toe') {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = `rgba(249, 115, 22, ${alpha * 0.9})`;
+          ctx.lineWidth = 6;
+        } else {
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = `rgba(16, 185, 129, ${alpha * 0.95})`;
+          ctx.lineWidth = 4.5;
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Draw faint upcoming path preview ahead of rider
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= 25; i++) {
+        const pFut = (state.sim.progress + i * 0.008) % 1;
+        const tFut = getSimTelemetry(pFut);
+        const fx = w / 2 + tFut.xNorm * (w * 0.34);
+        const fy = riderY + i * 0.008 * dyPerCycle;
+        if (i === 0) ctx.moveTo(fx, fy);
+        else ctx.lineTo(fx, fy);
+      }
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw snowboarder
+      drawSnowboarder(ctx, riderX, riderY, tel.angle, tel.edgeState, {
+        frontWeight: tel.frontWeight,
+        shoulderOffsetRad: tel.gazeOffset * 0.35,
+        gazeOffsetRad: tel.gazeOffset,
+        scale: w < 420 ? 0.92 : 1.08,
+        showLabels: true
+      });
+
+      // Small Gaze Legend next to rider
+      ctx.save();
+      ctx.font = '700 10px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#a16207';
+      ctx.fillText('🟡 黃色箭咀 = 視線領先方向', 14, h - 56);
+      ctx.restore();
+
+      updateSimUI(tel);
+    }
+
+    // Draw Live Board Cross-Section & Torsion Mini-Canvas
+    function drawTorsionFrame() {
+      const c = canvases.torsionCanvas;
+      if (!c || c.w === 0) return;
+      const { ctx, w, h } = c;
+      const tel = getSimTelemetry(state.sim.progress);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky / snow background
+      const snowY = h * 0.72;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, snowY);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(0, snowY, w, h - snowY);
+
+      // Snow surface line
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, snowY);
+      ctx.lineTo(w, snowY);
+      ctx.stroke();
+
+      // Side labels: Left = Toe Side (前刃), Right = Heel Side (後刃)
+      ctx.font = '700 10px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#ea580c';
+      ctx.textAlign = 'left';
+      ctx.fillText('← 前刃 (Toe)', 10, 16);
+      ctx.fillStyle = '#0891b2';
+      ctx.textAlign = 'right';
+      ctx.fillText('後刃 (Heel) →', w - 10, 16);
+
+      const cx = w / 2;
+      const boardW = Math.min(w * 0.56, 140);
+
+      // Helper to draw a cross-section slice pivoted at active edge so it stays grounded on snow!
+      function drawSlice(deg, isFront) {
+        const rad = (deg * Math.PI) / 180;
+        // Positive deg = Heel edge (right side) digs into snow -> rotate counter-clockwise?
+        // If Heel is on Right (+X): lifting Toe (Left) up means right edge touches snow, left edge goes UP (-Y)!
+        // Rotating a horizontal bar by -rad around center puts Right edge DOWN (+Y) and Left edge UP (-Y).
+        // Let's keep lowest corner touching snowY!
+        const halfW = boardW / 2;
+        const dropY = Math.abs(Math.sin(rad)) * halfW;
+        const pivotY = snowY - dropY - 5;
+
+        ctx.save();
+        ctx.translate(cx, pivotY);
+        ctx.rotate(rad); // Wait: if rad > 0 (Heel on Right), rotate(+rad) moves +X DOWN (+Y) and -X UP (-Y)! YES!
+
+        if (isFront) {
+          ctx.fillStyle = deg > 3 ? '#06b6d4' : (deg < -3 ? '#f97316' : '#10b981');
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          roundRectPath(ctx, -halfW, -5, boardW, 10, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mini boot silhouette on front foot
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          roundRectPath(ctx, -16, -24, 32, 19, 5);
+          ctx.fill();
+        } else {
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.75)';
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = 2;
+          roundRectPath(ctx, -halfW, -5, boardW, 10, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+
+        // Snow contact spark when edging
+        if (isFront && Math.abs(deg) > 4) {
+          const contactX = cx + (deg > 0 ? Math.cos(rad) * halfW : -Math.cos(rad) * halfW);
+          ctx.fillStyle = deg > 0 ? '#06b6d4' : '#f97316';
+          ctx.beginPath();
+          ctx.arc(contactX, snowY, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw Back Foot first (dashed), then Front Foot on top (solid)
+      drawSlice(tel.backEdgeDeg, false);
+      drawSlice(tel.frontEdgeDeg, true);
+    }
+
+    // Tab 1 Controls
+    function toggleSimPlay() {
+      state.sim.playing = !state.sim.playing;
+      document.getElementById('simPlayIcon').textContent = state.sim.playing ? '⏸' : '▶';
+      document.getElementById('simPlayLabel').textContent = state.sim.playing ? '暫停' : '播放';
+    }
+
+    function setSimSpeed(spd) {
+      state.sim.speed = spd;
+      document.querySelectorAll('.sim-speed-btn').forEach(btn => {
+        const active = parseFloat(btn.dataset.speed) === spd;
+        btn.className = active
+          ? 'sim-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer'
+          : 'sim-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition cursor-pointer';
+      });
+    }
+
+    const PHASE_JUMP_TARGETS = [0.06, 0.21, 0.34, 0.45];
+    function jumpToPhase(phaseIdx) {
+      // Keep within whichever half (Heel->Toe or Toe->Heel) we're currently in
+      const halfOffset = state.sim.progress >= 0.5 ? 0.5 : 0;
+      state.sim.progress = (halfOffset + PHASE_JUMP_TARGETS[phaseIdx]) % 1;
+      state.sim.playing = false;
+      document.getElementById('simPlayIcon').textContent = '▶';
+      document.getElementById('simPlayLabel').textContent = '播放';
+      drawSimFrame();
+      drawTorsionFrame();
+    }
+
+    function stepSimPhase(dir) {
+      const tel = getSimTelemetry(state.sim.progress);
+      const nextPhase = (tel.phaseIdx + dir + 4) % 4;
+      jumpToPhase(nextPhase);
+    }
+
+    /* =========================================================================
+       6. TAB 2: MISTAKE LAB & SYMPTOM TROUBLESHOOTER
+    ========================================================================= */
+    const LAB_INFO = {
+      correct: {
+        title: '✅ 正確示範：順暢 S Turn',
+        chip: '穩定流暢',
+        chipClass: 'bg-emerald-100 text-emerald-800',
+        frontPct: 60,
+        what: '重心穩定壓喺前腳，板頭過滾落線時先放平直板過渡半秒，再由前腳帶入新刃，雪痕係一條乾淨利落嘅 S 弧線。',
+        why: '板頭指向山下（滾落線）嗰刻，兩邊雪刃都唔會逆向食雪，換刃完全順滑零阻力。',
+        fix: '保持呢個節奏：起身放平直板 → 忍半秒 → 前腳先踩新刃 → 蹲低壓實走彎！'
+      },
+      backseat: {
+        title: '❌ 錯誤 1：重心縮去後腳 (Back-seat)',
+        chip: '掃雪甩尾',
+        chipClass: 'bg-amber-100 text-amber-800',
+        frontPct: 28,
+        what: '一有速度就驚，重心縮咗 70% 去後腳。板頭浮起唔食雪，唯有靠後腳死力向右/左「掃雪」甩尾先勉強轉到彎。',
+        why: '單板係靠前腳側切（Sidecut）去引導轉彎。後腳太重令板頭失去抓地力，滑行變晒橫向煞車，又攰又唔穩。',
+        fix: '刻意將前腳膝頭頂住雪鞋鞋舌，想像用前腳腳掌踩扁一隻汽水罐，迫自己重心壓前。'
+      },
+      edgecatch: {
+        title: '❌ 錯誤 2：跳過直板急換刃 (卡刃食雪)',
+        chip: '💥 即時跌低',
+        chipClass: 'bg-red-100 text-red-700',
+        frontPct: 50,
+        what: '雪板仲打橫斜滑緊、板頭完全未指向山下，就急住由後刃直接踩落前刃。山下側條刃即刻插死落雪面，成個人被猛然向前拋跌！',
+        why: '斜滑時慣性係向山下側推，一旦山下嗰條刃壓低過板底，就會變成人肉急煞車，將你整個人「彈飛」食雪。',
+        fix: '換刃前一定要俾自己「半秒放平直板」，忍住唔好急，等板頭自然指向山下先好踩新刃！'
+      },
+      counter: {
+        title: '❌ 錯誤 3：上半身反擰借力 (Counter-rotation)',
+        chip: '換完失平衡',
+        chipClass: 'bg-purple-100 text-purple-800',
+        frontPct: 45,
+        what: '靠雙手大幅揮動同死扭腰去「揈」塊板轉方向，結果上身轉左、下身轉右打晒架，換完刃即刻失平衡或者甩尾。',
+        why: '上半身同雪板反向扭轉會產生反作用力，令你踩新刃嗰下重心偏離雪板中軸線，點壓都壓唔實。',
+        fix: '落綠道練「雙手捉褲骨」，鎖死雙手唔准亂揮，改用視線、肩膀微轉同膝頭去帶動塊板。'
+      }
+    };
+
+    function setLabMode(mode) {
+      state.lab.mode = mode;
+      resetLabAnim();
+
+      document.querySelectorAll('.lab-mode-btn').forEach(btn => {
+        const active = btn.dataset.lab === mode;
+        const borderCol = mode === 'correct' ? 'border-emerald-500 bg-emerald-50/80' :
+                          mode === 'backseat' ? 'border-amber-500 bg-amber-50/80' :
+                          mode === 'edgecatch' ? 'border-red-500 bg-red-50/80' :
+                          'border-purple-500 bg-purple-50/80';
+        btn.className = active
+          ? `lab-mode-btn p-3 rounded-2xl border-2 text-left transition-all cursor-pointer shadow-sm ${borderCol}`
+          : 'lab-mode-btn p-3 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300';
+      });
+
+      const info = LAB_INFO[mode];
+      document.getElementById('labTitle').textContent = info.title;
+      const chip = document.getElementById('labStatusChip');
+      chip.textContent = info.chip;
+      chip.className = `text-[11px] font-bold px-2.5 py-1 rounded-full ${info.chipClass}`;
+      document.getElementById('labFrontPct').textContent = `${info.frontPct}%`;
+      document.getElementById('labBackPct').textContent = `${100 - info.frontPct}%`;
+      document.getElementById('labFrontBar').style.width = `${info.frontPct}%`;
+      document.getElementById('labBackBar').style.width = `${100 - info.frontPct}%`;
+      document.getElementById('labWhat').textContent = info.what;
+      document.getElementById('labWhy').textContent = info.why;
+      document.getElementById('labFix').textContent = info.fix;
+
+      document.getElementById('labAlertBanner').classList.add('hidden');
+    }
+
+    function resetLabAnim() {
+      state.lab.t = 0;
+      state.lab.freezeTimer = 0;
+      state.lab.particles = [];
+      state.lab.track = [];
+      document.getElementById('labAlertBanner').classList.add('hidden');
+    }
+
+    function stepLab(dt) {
+      const lab = state.lab;
+      if (lab.mode === 'edgecatch' && lab.freezeTimer > 0) {
+        lab.freezeTimer -= dt;
+        // Slowly animate crash snow particles during freeze-frame
+        lab.particles.forEach(pt => {
+          pt.x += pt.vx * dt * 0.3;
+          pt.y += pt.vy * dt * 0.3;
+          pt.alpha = Math.max(0, pt.alpha - dt * 0.35);
+        });
+        if (lab.freezeTimer <= 0) {
+          resetLabAnim();
+        }
+        return;
+      }
+
+      lab.t += dt * 0.42;
+      if (lab.t >= 1) {
+        lab.t = 0;
+        lab.track = [];
+      }
+
+      // Trigger freeze-frame Edge Catch at t = 0.42!
+      if (lab.mode === 'edgecatch' && lab.t >= 0.42 && lab.freezeTimer === 0) {
+        lab.freezeTimer = 2.4;
+        document.getElementById('labAlertBanner').classList.remove('hidden');
+        // Spawn red/white snow explosion particles
+        const c = canvases.labCanvas;
+        if (c) {
+          const sSign = stanceSign();
+          const cx = c.w / 2 + sSign * c.w * 0.14;
+          const cy = c.h * 0.56;
+          for (let i = 0; i < 24; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 40 + Math.random() * 140;
+            lab.particles.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              r: 3 + Math.random() * 5,
+              color: i % 3 === 0 ? '#ef4444' : '#ffffff',
+              alpha: 1
+            });
+          }
+        }
+      }
+    }
+
+    function drawLabFrame() {
+      const c = canvases.labCanvas;
+      if (!c || c.w === 0) return;
+      const { ctx, w, h } = c;
+      const lab = state.lab;
+      const sSign = stanceSign();
+      const t = lab.t;
+
+      drawSlopeBackground(ctx, w, h, t * 520, true);
+
+      let riderX = w / 2;
+      const riderY = h * 0.56;
+      let angle = 0;
+      let activeEdge = 'heel';
+      let dangerEdge = null;
+      let frontWeight = 0.6;
+      let shoulderOff = 0;
+      let gazeOff = 0;
+
+      if (lab.mode === 'correct') {
+        const tel = getSimTelemetry(t);
+        riderX = w / 2 + tel.xNorm * (w * 0.3);
+        angle = tel.angle;
+        activeEdge = tel.edgeState;
+        frontWeight = tel.frontWeight;
+        shoulderOff = tel.gazeOffset * 0.3;
+        gazeOff = tel.gazeOffset;
+
+        // Clean S-curve trail
+        ctx.save();
+        for (let i = 1; i <= 50; i++) {
+          const p1 = ((t - (i - 1) * 0.01) % 1 + 1) % 1;
+          const p2 = ((t - i * 0.01) % 1 + 1) % 1;
+          const t1 = getSimTelemetry(p1);
+          const t2 = getSimTelemetry(p2);
+          ctx.beginPath();
+          ctx.moveTo(w / 2 + t1.xNorm * (w * 0.3), riderY - (i - 1) * 5.2);
+          ctx.lineTo(w / 2 + t2.xNorm * (w * 0.3), riderY - i * 5.2);
+          ctx.strokeStyle = t1.edgeState === 'heel' ? '#06b6d4' : (t1.edgeState === 'toe' ? '#f97316' : '#10b981');
+          ctx.lineWidth = t1.edgeState === 'flat' ? 4 : 6;
+          ctx.setLineDash(t1.edgeState === 'flat' ? [5, 5] : []);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+      } else if (lab.mode === 'backseat') {
+        // Back-seat riding: wide messy skidding tracks, nose oscillating, weight at 28% front
+        frontWeight = 0.28;
+        const swing = Math.sin(t * Math.PI * 2);
+        riderX = w / 2 + sSign * swing * (w * 0.26);
+        // Sluggish abrupt angle snap with wobble
+        const skidWobble = Math.sin(t * 36) * 0.09;
+        angle = sSign * Math.sign(Math.cos(t * Math.PI * 2)) * 0.92 + skidWobble;
+        activeEdge = Math.cos(t * Math.PI * 2) > 0 ? 'heel' : 'toe';
+
+        // Draw wide messy "掃雪" brushed snow smear behind rider
+        ctx.save();
+        for (let i = 1; i <= 45; i++) {
+          const tt = ((t - i * 0.01) % 1 + 1) % 1;
+          const sx = w / 2 + sSign * Math.sin(tt * Math.PI * 2) * (w * 0.26);
+          const sy = riderY - i * 5.5;
+          ctx.fillStyle = `rgba(245, 158, 11, ${Math.max(0.05, 0.35 - i * 0.007)})`;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, 26, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Callout label
+        drawBadgePill(ctx, riderX, riderY + 62, '⚠️ 後腳死力掃雪甩尾！', '#d97706', '#ffffff');
+
+      } else if (lab.mode === 'edgecatch') {
+        // Traversing diagonally on Heel edge (angle = +52° for Regular), then abruptly engages Toe edge BEFORE fall line!
+        const frac = Math.min(t / 0.42, 1);
+        riderX = w / 2 + sSign * (-0.18 + 0.32 * frac) * w;
+        angle = sSign * 0.92; // Still strongly sideways (~53°)!
+        frontWeight = 0.5;
+
+        // Draw Heel track leading up to crash
+        ctx.save();
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - sSign * 0.18 * w, riderY - frac * 170);
+        ctx.lineTo(riderX, riderY);
+        ctx.stroke();
+        ctx.restore();
+
+        if (lab.freezeTimer > 0) {
+          activeEdge = 'danger';
+          dangerEdge = 'toe'; // Downhill edge bites snow!
+          // Draw dramatic shockwave rings
+          const pulse = (2.4 - lab.freezeTimer) * 45;
+          ctx.save();
+          ctx.strokeStyle = `rgba(239, 68, 68, ${Math.max(0, 0.85 - pulse / 110)})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(riderX, riderY, 22 + (pulse % 70), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Particles
+          lab.particles.forEach(pt => {
+            ctx.fillStyle = pt.color;
+            ctx.globalAlpha = pt.alpha;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+        } else {
+          activeEdge = 'heel';
+          drawBadgePill(ctx, riderX, riderY + 62, '斜滑中... 未對準山下！', '#0891b2', '#ffffff');
+        }
+
+      } else if (lab.mode === 'counter') {
+        // Counter-rotation: upper body swings violently opposite to board turn!
+        const tel = getSimTelemetry(t);
+        const wobble = Math.sin(t * 26) * 0.16;
+        riderX = w / 2 + tel.xNorm * (w * 0.27);
+        angle = tel.angle + wobble;
+        activeEdge = tel.edgeState;
+        frontWeight = 0.45;
+        // HUGE opposite shoulder rotation!
+        shoulderOff = -tel.angle * 1.35;
+        gazeOff = -tel.angle * 0.5;
+
+        // Draw unstable wavy track
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= 45; i++) {
+          const p1 = ((t - i * 0.01) % 1 + 1) % 1;
+          const t1 = getSimTelemetry(p1);
+          const wx = w / 2 + t1.xNorm * (w * 0.27) + Math.sin(p1 * 26) * 7;
+          const wy = riderY - i * 5.2;
+          if (i === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.strokeStyle = 'rgba(147, 51, 234, 0.65)';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Red counter-rotation arc around rider
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(riderX, riderY, 44, -0.4, 2.5);
+        ctx.stroke();
+        ctx.restore();
+
+        drawBadgePill(ctx, riderX, riderY + 62, '⚠️ 上身同下身反向打架！', '#9333ea', '#ffffff');
+      }
+
+      drawSnowboarder(ctx, riderX, riderY, angle, activeEdge, {
+        frontWeight,
+        shoulderOffsetRad: shoulderOff,
+        gazeOffsetRad: gazeOff,
+        scale: w < 420 ? 0.92 : 1.05,
+        showLabels: true,
+        dangerEdge
+      });
+    }
+
+    // Symptom Troubleshooter Data
+    const SYMPTOMS = [
+      {
+        cause: '由後刃轉前刃時，心急喺板頭仲斜指緊雪道邊就踩低腳趾（或者成個人即刻向前撲），導致山下側前刃插落雪面卡死；亦有可能係視線望實地下唔敢望前。',
+        cue: '「起身、忍半秒直板、先轉前腳腳趾，最後先慢慢蹲低！」',
+        drill: '喺緩坡練「後刃 → 直板滑行 2 秒 → 前腳膝頭微微壓向雪面轉前刃」，專登拉長直板時間，等自己習慣咗唔再驚卡刃先再縮短過渡時間。'
+      },
+      {
+        cause: '轉去後刃嗰下，驚滑得太快而直接「趷高腳尖兼坐低屁股」急剎，重心即刻跌出後刃之外；或者未過滾落線就搶先踩後踭卡刃。',
+        cue: '「收緊核心唔好坐低，想像靠住一張無形高凳，用前腳腳踭輕輕帶入彎！」',
+        drill: '練「雙手插褲袋」做前刃轉後刃：迫自己唔好用屁股向後跌去搵平衡，反而保持背脊挺直、膝頭微彎，用腳踝微微勾起腳尖去食後刃。'
+      },
+      {
+        cause: '人嘅本能係一感受到加速就會向後縮（將重心放去後腳）。但單板剛好相反：越向後縮，板頭越唔聽話、越難轉返彎去減速，變成惡性循環。',
+        cue: '「越覺得快，前腳越要壓實！壓前先有權轉彎減速！」',
+        drill: '揀一條好緩、好闊嘅綠道，專登練「直板滑 3 秒 → 壓實前腳畫一個超大 C 彎停低」，話俾大腦聽：只要壓實前腳，你隨時都可以安全煞停。'
+      },
+      {
+        cause: '習慣咗靠後腳「掃雪」甩尾去強行改變方向，而唔係用前腳壓刃同板身弧度去帶彎，所以每次轉彎都好生硬、好易腳痠。',
+        cue: '「唔好用後腳掃！前腳先擰扭麻花，後腳乖乖跟尾！」',
+        drill: '滑行時試下刻意放鬆後腳，只係集中諗「前腳膝頭想去邊個方向」。當你發現原來前腳一壓落刃、後腳唔使出力塊板都會自己轉，你就開竅喇！'
+      }
+    ];
+
+    function selectSymptom(idx) {
+      state.lab.selectedSymptom = idx;
+      document.querySelectorAll('.symptom-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.symptom, 10) === idx;
+        btn.className = active
+          ? 'symptom-btn p-4 rounded-2xl border-2 text-left transition-all cursor-pointer border-cyan-500 bg-cyan-50/70 shadow-sm'
+          : 'symptom-btn p-4 rounded-2xl border-2 text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300';
+      });
+      const s = SYMPTOMS[idx];
+      document.getElementById('symCause').textContent = s.cause;
+      document.getElementById('symCue').textContent = s.cue;
+      document.getElementById('symDrill').textContent = s.drill;
+    }
+
+    /* =========================================================================
+       7. TAB 3: S-TURN RHYTHM MINI-GAME
+    ========================================================================= */
+    function getEdgeForControl(ctrl) {
+      if (ctrl === 'flat') return 'flat';
+      // Regular (+1): left = toe, right = heel
+      // Goofy (-1):   left = heel, right = toe
+      if (state.stance === 'regular') {
+        return ctrl === 'left' ? 'toe' : 'heel';
+      } else {
+        return ctrl === 'left' ? 'heel' : 'toe';
+      }
+    }
+
+    function updateGameButtonStyles() {
+      const ctrl = state.game.control;
+      const isReg = state.stance === 'regular';
+
+      const btnL = document.getElementById('btnGameLeft');
+      const btnF = document.getElementById('btnGameFlat');
+      const btnR = document.getElementById('btnGameRight');
+
+      // Left button color: Orange (Toe) if Regular, Cyan (Heel) if Goofy
+      const leftActive = isReg
+        ? 'bg-orange-500 border-orange-600 text-white active-press'
+        : 'bg-cyan-500 border-cyan-600 text-slate-950 active-press';
+      const leftIdle = isReg
+        ? 'bg-white border-orange-300 text-orange-700 hover:bg-orange-50'
+        : 'bg-white border-cyan-300 text-cyan-700 hover:bg-cyan-50';
+
+      // Right button color: Cyan (Heel) if Regular, Orange (Toe) if Goofy
+      const rightActive = isReg
+        ? 'bg-cyan-500 border-cyan-600 text-slate-950 active-press'
+        : 'bg-orange-500 border-orange-600 text-white active-press';
+      const rightIdle = isReg
+        ? 'bg-white border-cyan-300 text-cyan-700 hover:bg-cyan-50'
+        : 'bg-white border-orange-300 text-orange-700 hover:bg-orange-50';
+
+      btnL.className = `game-btn py-3.5 sm:py-4 px-2 rounded-2xl border-2 font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-md cursor-pointer ${ctrl === 'left' ? leftActive : leftIdle}`;
+      btnF.className = `game-btn py-3.5 sm:py-4 px-2 rounded-2xl border-2 font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-md cursor-pointer ${ctrl === 'flat' ? 'bg-emerald-500 border-emerald-600 text-white active-press' : 'bg-white border-emerald-300 text-emerald-700 hover:bg-emerald-50'}`;
+      btnR.className = `game-btn py-3.5 sm:py-4 px-2 rounded-2xl border-2 font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-md cursor-pointer ${ctrl === 'right' ? rightActive : rightIdle}`;
+    }
+
+    function showGameCallout(text, bgClass = 'bg-slate-900/90 text-white') {
+      const el = document.getElementById('gameCallout');
+      el.textContent = text;
+      el.className = `pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl backdrop-blur font-extrabold text-xs sm:text-sm shadow-lg border border-white/15 transition-all opacity-100 whitespace-nowrap ${bgClass}`;
+      state.game.calloutTimer = 1.6;
+    }
+
+    function setGameControl(newCtrl) {
+      const g = state.game;
+      if (!g.running) return;
+      if (g.control === newCtrl) return;
+
+      const prevCtrl = g.control;
+
+      // CORE TEACHING MECHANIC:
+      // 1. Direct slam from Left <-> Right without Flat Base while angled > 22° => EDGE CATCH!
+      // 2. Or engaging Right edge while still pointing sharply Left (< -26°), or vice versa => EDGE CATCH!
+      const deg = (g.angle * 180) / Math.PI;
+      const directSlam = (prevCtrl === 'left' && newCtrl === 'right') || (prevCtrl === 'right' && newCtrl === 'left');
+
+      if (directSlam && Math.abs(deg) > 20) {
+        triggerGameCrash('跳過咗直板過渡！直接由一邊刃跳去另一邊會即刻卡刃跌低！記住一定要先按中間「放平直板」等板頭對準山下！');
+        return;
+      }
+
+      if (newCtrl === 'right' && deg < -25) {
+        triggerGameCrash('未對準山下就太早踩新刃！直板過渡要忍多半秒，等板頭角度近 0° 先好換刃！');
+        return;
+      }
+      if (newCtrl === 'left' && deg > 25) {
+        triggerGameCrash('未對準山下就太早踩新刃！直板過渡要忍多半秒，等板頭角度近 0° 先好換刃！');
+        return;
+      }
+
+      // Valid smooth switch!
+      g.control = newCtrl;
+      sfxEdgeSwitch();
+      updateGameButtonStyles();
+
+      if (newCtrl === 'flat') {
+        g.flatTimer = 0;
+        showGameCallout('忍住半秒直板，等板頭對準山下！', 'bg-emerald-600/95 text-white');
+      } else {
+        const edgeName = getEdgeForControl(newCtrl) === 'heel' ? '後刃' : '前刃';
+        if (Math.abs(deg) <= 18) {
+          g.score += 15;
+          showGameCallout(`靚！前腳帶入${edgeName}好順滑！(+15)`, getEdgeForControl(newCtrl) === 'heel' ? 'bg-cyan-600/95 text-white' : 'bg-orange-500/95 text-white');
+        } else {
+          showGameCallout(`切入${edgeName}！蹲低壓實！`, 'bg-slate-900/90 text-white');
+        }
+      }
+      updateGameHUD();
+    }
+
+    function triggerGameCrash(reasonText) {
+      const g = state.game;
+      g.running = false;
+      g.crashed = true;
+      sfxCrash();
+
+      // Spawn snow crash particles at rider location
+      const c = canvases.gameCanvas;
+      if (c) {
+        const rx = c.w / 2 + g.x * (c.w * 0.38);
+        const ry = c.h * 0.30;
+        for (let i = 0; i < 28; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 50 + Math.random() * 170;
+          g.particles.push({
+            x: rx, y: ry,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            r: 3 + Math.random() * 6,
+            color: i % 3 === 0 ? '#ef4444' : '#ffffff',
+            alpha: 1
+          });
+        }
+      }
+
+      if (g.score > g.bestScore) {
+        g.bestScore = g.score;
+        saveState();
+      }
+      updateGameHUD();
+
+      // Show Crash Modal
+      document.getElementById('overlayIcon').textContent = '💥';
+      document.getElementById('overlayTitle').textContent = '卡刃跌低！食咗啖雪！';
+      document.getElementById('overlayDesc').innerHTML = `<span class="text-red-600 font-bold">${reasonText}</span>`;
+      document.getElementById('overlayStats').classList.remove('hidden');
+      document.getElementById('finalStreak').textContent = String(g.streak);
+      document.getElementById('finalScore').textContent = String(g.score);
+      document.getElementById('overlayBtnText').textContent = '即刻再試一次！(Space)';
+      document.getElementById('gameOverlay').classList.remove('hidden');
+    }
+
+    function startGame() {
+      const g = state.game;
+      g.running = true;
+      g.crashed = false;
+      g.control = 'flat';
+      g.x = 0;
+      g.angle = 0;
+      g.score = 0;
+      g.streak = 0;
+      g.flatTimer = 0.5;
+      g.tracks = [];
+      g.particles = [];
+      g.gates = [];
+      g.scrollY = 0;
+      g.weightForward = document.getElementById('gameWeightToggle').checked;
+
+      // Spawn initial alternating turn gates down the slope
+      const c = canvases.gameCanvas;
+      const h = (c && c.h) ? c.h : 420;
+      for (let i = 0; i < 5; i++) {
+        spawnGate(h * 0.72 + i * 240, i % 2 === 0 ? 'right' : 'left');
+      }
+
+      document.getElementById('gameOverlay').classList.add('hidden');
+      updateGameButtonStyles();
+      updateGameHUD();
+      showGameCallout('出發！準備切彎過旗門！', 'bg-slate-900/90 text-white');
+    }
+
+    function spawnGate(yPos, side) {
+      // side: 'left' or 'right'
+      const edgeType = getEdgeForControl(side); // 'heel' or 'toe'
+      const xNorm = (side === 'right' ? 1 : -1) * (0.42 + Math.random() * 0.16);
+      state.game.gates.push({
+        y: yPos,
+        xNorm,
+        side,
+        edgeType,
+        passed: false,
+        missed: false
+      });
+    }
+
+    function updateGameHUD() {
+      document.getElementById('gameStreak').textContent = String(state.game.streak);
+      document.getElementById('gameScore').textContent = String(state.game.score);
+      document.getElementById('gameBest').textContent = String(state.game.bestScore);
+    }
+
+    function stepGame(dt) {
+      const g = state.game;
+      const c = canvases.gameCanvas;
+      if (!c || c.w === 0) return;
+
+      // Fade callout
+      if (g.calloutTimer > 0) {
+        g.calloutTimer -= dt;
+        if (g.calloutTimer <= 0) {
+          document.getElementById('gameCallout').classList.replace('opacity-100', 'opacity-0');
+        }
+      }
+
+      // Animate crash particles even when stopped
+      if (g.particles.length > 0) {
+        g.particles.forEach(pt => {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.alpha = Math.max(0, pt.alpha - dt * 1.1);
+        });
+        g.particles = g.particles.filter(pt => pt.alpha > 0.02);
+      }
+
+      if (!g.running) return;
+
+      g.weightForward = document.getElementById('gameWeightToggle').checked;
+      const responsiveness = g.weightForward ? 3.2 : 1.75; // Pressing front foot makes turning much crisper!
+      const maxAng = 0.88; // ~50°
+
+      // Target angle based on control
+      if (g.control === 'right') {
+        g.targetAngle = maxAng;
+      } else if (g.control === 'left') {
+        g.targetAngle = -maxAng;
+      } else {
+        // Flat base: gravity naturally pulls the nose straight down the fall line (0 rad)!
+        g.targetAngle = 0;
+        g.flatTimer += dt;
+      }
+
+      // Smooth angular response
+      const rate = g.control === 'flat' ? 3.6 : responsiveness;
+      g.angle += (g.targetAngle - g.angle) * Math.min(1, rate * dt);
+
+      // Downhill speed slightly faster when flat, slower when carving wide
+      const speedMult = g.control === 'flat' ? 1.18 : 0.94;
+      const dy = g.speed * speedMult * dt;
+      g.scrollY += dy;
+
+      // Lateral velocity from board heading
+      const vxNorm = Math.sin(g.angle) * 1.15;
+      g.x += vxNorm * dt;
+
+      // Keep within piste boundaries softly
+      if (g.x > 0.86) {
+        g.x = 0.86;
+        g.angle = Math.min(g.angle, 0.2);
+        showGameCallout('就快出雪道邊！快啲放平直板換刃！', 'bg-amber-600/95 text-white');
+      } else if (g.x < -0.86) {
+        g.x = -0.86;
+        g.angle = Math.max(g.angle, -0.2);
+        showGameCallout('就快出雪道邊！快啲放平直板換刃！', 'bg-amber-600/95 text-white');
+      }
+
+      // Record snow track
+      const riderY = c.h * 0.30;
+      const riderX = c.w / 2 + g.x * (c.w * 0.38);
+      g.tracks.push({ x: riderX, y: riderY, edge: getEdgeForControl(g.control) });
+      for (let i = 0; i < g.tracks.length; i++) {
+        g.tracks[i].y -= dy;
+      }
+      if (g.tracks.length > 90) g.tracks.shift();
+
+      // Move gates UP toward rider
+      let maxGateY = 0;
+      g.gates.forEach(gate => {
+        gate.y -= dy;
+        if (gate.y > maxGateY) maxGateY = gate.y;
+
+        // Check gate pass around riderY
+        if (!gate.passed && !gate.missed && gate.y <= riderY + 18 && gate.y >= riderY - 26) {
+          const gateX = c.w / 2 + gate.xNorm * (c.w * 0.38);
+          const dist = Math.abs(riderX - gateX);
+          if (dist < 62) {
+            gate.passed = true;
+            g.streak += 1;
+            const bonus = 50 + g.streak * 10 + (g.weightForward ? 15 : 0);
+            g.score += bonus;
+            if (g.score > g.bestScore) {
+              g.bestScore = g.score;
+              saveState();
+            }
+            sfxGatePass();
+            updateGameHUD();
+
+            const praise = g.streak >= 3
+              ? `🔥 ${g.streak} 連擊！完美 S-Turn 節奏！(+${bonus})`
+              : `✅ 靚彎過旗！準備放平直板轉下一邊 (+${bonus})`;
+            showGameCallout(praise, 'bg-emerald-600/95 text-white');
+          }
+        } else if (!gate.passed && !gate.missed && gate.y < riderY - 30) {
+          gate.missed = true;
+          g.streak = 0;
+          updateGameHUD();
+          showGameCallout('走甩咗個旗門！提早少少放直板準備！', 'bg-slate-800/90 text-amber-300');
+        }
+      });
+
+      // Recycle off-screen gates
+      g.gates = g.gates.filter(gt => gt.y > -60);
+      if (g.gates.length < 5) {
+        const lastGate = g.gates[g.gates.length - 1];
+        const nextSide = lastGate ? (lastGate.side === 'right' ? 'left' : 'right') : 'right';
+        spawnGate(Math.max(c.h + 80, maxGateY + 235), nextSide);
+      }
+
+      // Update live Angle & Safety readout
+      const deg = Math.round((g.angle * 180) / Math.PI);
+      document.getElementById('gameAngleReadout').textContent = `${deg > 0 ? '+' : ''}${deg}°`;
+      const chip = document.getElementById('gameSafetyChip');
+      if (Math.abs(deg) <= 20) {
+        chip.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700';
+        chip.textContent = '安全換刃區';
+      } else {
+        chip.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800';
+        chip.textContent = '先放直板！';
+      }
+    }
+
+    function drawGameFrame() {
+      const c = canvases.gameCanvas;
+      if (!c || c.w === 0) return;
+      const { ctx, w, h } = c;
+      const g = state.game;
+
+      // Background slope
+      drawSlopeBackground(ctx, w, h, g.scrollY, true);
+
+      // Draw piste side boundary trees scrolling upward
+      const treeSpacing = 120;
+      const treeOff = ((g.scrollY % treeSpacing) + treeSpacing) % treeSpacing;
+      for (let y = -treeOff; y < h + treeSpacing; y += treeSpacing) {
+        drawPineTree(ctx, 22, y);
+        drawPineTree(ctx, w - 22, y + 50);
+      }
+
+      // Draw Turn Gates
+      g.gates.forEach(gate => {
+        const gx = w / 2 + gate.xNorm * (w * 0.38);
+        const gy = gate.y;
+        const isHeel = gate.edgeType === 'heel';
+        const col = isHeel ? '#06b6d4' : '#f97316';
+        const label = isHeel ? '後刃彎' : '前刃彎';
+
+        ctx.save();
+        // Gate target zone arc on snow
+        ctx.fillStyle = gate.passed ? 'rgba(16, 185, 129, 0.22)' : (isHeel ? 'rgba(6, 182, 212, 0.14)' : 'rgba(249, 115, 22, 0.14)');
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, 48, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = gate.passed ? '#10b981' : col;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Gate Flag Pole
+        const poleX = gx + (gate.side === 'right' ? 38 : -38);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(poleX, gy + 4);
+        ctx.lineTo(poleX, gy - 32);
+        ctx.stroke();
+
+        // Flag banner
+        ctx.fillStyle = gate.passed ? '#10b981' : col;
+        ctx.beginPath();
+        ctx.moveTo(poleX, gy - 32);
+        ctx.lineTo(poleX + (gate.side === 'right' ? -24 : 24), gy - 25);
+        ctx.lineTo(poleX, gy - 17);
+        ctx.closePath();
+        ctx.fill();
+
+        // Label
+        ctx.font = '700 11px "Inter", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = gate.passed ? '#059669' : (isHeel ? '#0e7490' : '#c2410c');
+        ctx.fillText(gate.passed ? '✓ 過關' : label, gx, gy + 4);
+        ctx.restore();
+      });
+
+      // Draw rider's carved tracks
+      if (g.tracks.length > 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let i = 1; i < g.tracks.length; i++) {
+          const p0 = g.tracks[i - 1];
+          const p1 = g.tracks[i];
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          if (p1.edge === 'heel') {
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.85)';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([]);
+          } else if (p1.edge === 'toe') {
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.85)';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([]);
+          } else {
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([5, 5]);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw Snowboarder
+      const riderX = w / 2 + g.x * (w * 0.38);
+      const riderY = h * 0.30;
+      const activeEdge = g.crashed ? 'danger' : getEdgeForControl(g.control);
+
+      drawSnowboarder(ctx, riderX, riderY, g.angle, activeEdge, {
+        frontWeight: g.weightForward ? 0.62 : 0.35,
+        gazeOffsetRad: (g.targetAngle - g.angle) * 0.45,
+        scale: w < 420 ? 0.85 : 0.96,
+        showLabels: false,
+        dangerEdge: g.crashed ? (getEdgeForControl(g.control) === 'heel' ? 'toe' : 'heel') : null
+      });
+
+      // Draw crash snow particles
+      g.particles.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = pt.alpha;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPineTree(ctx, x, y) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.25)';
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f766e';
+      ctx.beginPath();
+      ctx.moveTo(x, y - 16);
+      ctx.lineTo(x + 12, y + 6);
+      ctx.lineTo(x - 12, y + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(x, y - 16);
+      ctx.lineTo(x + 5, y - 6);
+      ctx.lineTo(x - 5, y - 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       8. TAB 4: ON-SLOPE DRILL CHECKLIST
+    ========================================================================= */
+    const DRILLS_DATA = [
+      {
+        title: '1. 雙手捉褲骨滑行',
+        tag: '改掉揮手反擰',
+        terrain: '闊落綠道',
+        desc: '成程將雙手輕輕放喺大髀外側或褲袋位，唔准揮手平衡。呢招會迫你即刻戒掉用上半身揈動借力，學識真真正正用膝頭、盆骨同重心轉移去控板。',
+        cue: '「手貼褲骨，成個上身跟住雪板一齊轉。」'
+      },
+      {
+        title: '2. 視線領先半個彎',
+        tag: '眼睛帶動肩膀同板頭',
+        terrain: '綠道 / 緩藍道',
+        desc: '千祈唔好望實塊板或者腳尖！每次準備換刃前，眼神同前膊已經要提早望向你想去嘅斜前方空地，頭轉 → 肩轉 → 塊板就會自然跟住入彎。',
+        cue: '「眼望邊，塊板就會自動去邊。」'
+      },
+      {
+        title: '3. 畫盡完整大 C 彎控速',
+        tag: '先求穩唔求快',
+        terrain: '闊落綠道',
+        desc: '唔使急住做細密 S-Turn。將每個彎畫到大少少，滑到板頭接近打橫雪道、速度完全受控先放直板換下一邊。搭纜車上返去時回望自己條雪痕，越圓越似英文字母 S 就越成功！',
+        cue: '「寧願慢而圓，唔好急而尖。」'
+      },
+      {
+        title: '4. 緩坡「扭麻花」前腳帶動練習',
+        tag: '體會前腳先踩刃',
+        terrain: '平地 / 超緩坡',
+        desc: '企喺緩坡直板慢慢滑行，試下只係用「前腳」踩低腳趾（或腳踭），後腳保持放鬆唔出力。感受塊板點樣被前腳輕輕扭動就自動轉彎，呢個就係絲滑換刃嘅手感！',
+        cue: '「前腳做司機，後腳做乘客跟尾。」'
+      }
+    ];
+
+    function renderDrills() {
+      const grid = document.getElementById('drillCardGrid');
+      const frontFootName = state.stance === 'regular' ? '左腳' : '右腳';
+      grid.innerHTML = '';
+
+      DRILLS_DATA.forEach((d, idx) => {
+        const checked = state.drillsChecked[idx];
+        const card = document.createElement('div');
+        card.className = `p-4 sm:p-5 rounded-3xl border-2 transition-all cursor-pointer select-none ${
+          checked
+            ? 'bg-emerald-50/80 border-emerald-400 shadow-sm'
+            : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-sm'
+        }`;
+        card.onclick = () => toggleDrill(idx);
+
+        // Personalize drill #4 with user's current stance front foot!
+        const descText = idx === 3
+          ? d.desc.replace('「前腳」', `「前腳（你嘅${frontFootName}）」`)
+          : d.desc;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <div class="mt-0.5 w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border-2 transition-all ${
+              checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-slate-50 border-slate-300 text-transparent'
+            }">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-extrabold ${checked ? 'text-emerald-950 line-through decoration-emerald-500/70' : 'text-slate-900'}">${d.title}</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${d.terrain}</span>
+              </div>
+              <div class="text-xs font-bold text-cyan-700 mt-0.5">${d.tag}</div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${descText}</p>
+              <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-slate-900/5 text-xs font-bold text-slate-800">
+                💬 口訣：${d.cue}
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Update progress bar & nav badge
+      const doneCount = state.drillsChecked.filter(Boolean).length;
+      const pct = (doneCount / DRILLS_DATA.length) * 100;
+      document.getElementById('drillProgressText').textContent = `${doneCount} / ${DRILLS_DATA.length} 完成`;
+      document.getElementById('drillProgressBar').style.width = `${pct}%`;
+      document.getElementById('navDrillBadge').textContent = `${doneCount}/${DRILLS_DATA.length}`;
+
+      const msgs = [
+        '由闊落嘅綠道開始，每次只專注練好一個感覺就夠！',
+        '開咗個好頭！繼續保持放鬆同壓實前腳！',
+        '完成一半喇！你會開始感覺到換刃越嚟越輕巧！',
+        '仲差最後一個練習，就快解鎖絲滑 S-Turn！',
+        '🎉 全部練習完成！你嘅 S-Turn 節奏已經穩定咗好多，可以慢慢試下加快換刃節奏！'
+      ];
+      document.getElementById('drillEncourageMsg').textContent = msgs[doneCount];
+    }
+
+    function toggleDrill(idx) {
+      state.drillsChecked[idx] = !state.drillsChecked[idx];
+      if (state.drillsChecked[idx]) sfxGatePass();
+      saveState();
+      renderDrills();
+    }
+
+    function resetDrills() {
+      state.drillsChecked = [false, false, false, false];
+      saveState();
+      renderDrills();
+    }
+
+    /* =========================================================================
+       9. MAIN ANIMATION LOOP (PAUSES INACTIVE TABS FOR ROCK-SOLID PERFORMANCE)
+    ========================================================================= */
+    let lastTimestamp = 0;
+    function mainLoop(ts) {
+      if (!lastTimestamp) lastTimestamp = ts;
+      const dt = Math.min((ts - lastTimestamp) / 1000, 0.05); // Cap dt to avoid tab-switch jumps
+      lastTimestamp = ts;
+
+      if (state.activeTab === 'sim') {
+        if (state.sim.playing) {
+          state.sim.progress = (state.sim.progress + dt * 0.16 * state.sim.speed) % 1;
+          state.sim.scrollOffset += dt * 165 * state.sim.speed;
+        }
+        drawSimFrame();
+        drawTorsionFrame();
+      } else if (state.activeTab === 'lab') {
+        stepLab(dt);
+        drawLabFrame();
+      } else if (state.activeTab === 'game') {
+        stepGame(dt);
+        drawGameFrame();
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    /* =========================================================================
+       10. EVENT LISTENERS & INITIALIZATION
+    ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+
+      // Setup all HTML5 Canvases
+      setupCanvas('simCanvas');
+      setupCanvas('torsionCanvas');
+      setupCanvas('labCanvas');
+      setupCanvas('gameCanvas');
+
+      // Timeline scrubber event
+      const scrubber = document.getElementById('simScrubber');
+      scrubber.addEventListener('input', (e) => {
+        state.sim.playing = false;
+        document.getElementById('simPlayIcon').textContent = '▶';
+        document.getElementById('simPlayLabel').textContent = '播放';
+        state.sim.progress = (parseInt(e.target.value, 10) / 1000) % 1;
+        state.sim.scrollOffset = state.sim.progress * 600;
+        drawSimFrame();
+        drawTorsionFrame();
+      });
+
+      // Sound toggles
+      document.getElementById('soundToggleMobile').addEventListener('click', toggleSound);
+      document.getElementById('soundToggleDesktop').addEventListener('click', toggleSound);
+
+      // Keyboard Controls for Tab 3 Mini-Game
+      window.addEventListener('keydown', (e) => {
+        if (state.activeTab !== 'game') return;
+        const key = e.key.toLowerCase();
+
+        // Start / Restart on Space when overlay is visible
+        if (!state.game.running && (key === ' ' || key === 'enter')) {
+          e.preventDefault();
+          startGame();
+          return;
+        }
+
+        if (!state.game.running) return;
+        if (key === 'a' || key === 'arrowleft') {
+          e.preventDefault();
+          setGameControl('left');
+        } else if (key === 'd' || key === 'arrowright') {
+          e.preventDefault();
+          setGameControl('right');
+        } else if (key === ' ' || key === 'arrowdown' || key === 's') {
+          e.preventDefault();
+          setGameControl('flat');
+        }
+      });
+
+      // Responsive canvas resizing
+      window.addEventListener('resize', () => {
+        resizeAllCanvases();
+      });
+
+      // Initialize UI state
+      setStance(state.stance);
+      setSimSpeed(0.5);
+      setLabMode('correct');
+      selectSymptom(0);
+      renderDrills();
+      updateGameHUD();
+    });
+
+    window.onload = function () {
+      resizeAllCanvases();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
